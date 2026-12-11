@@ -20,15 +20,41 @@
       --accent: #4f46e5;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-workspace);
       color: #0f172a;
-      overflow-x: hidden;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 0;
+      }
     }
 
     .font-mono-tech {
       font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Mobile-friendly Touch Targets (min 44px height) */
+    .touch-target {
+      min-height: 44px;
+    }
+
+    /* Hide scrollbar cleanly for horizontal mobile snap carousels */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
     /* Interactive Cropper Canvas Checkerboard */
@@ -43,6 +69,7 @@
       background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
       background-color: #f8fafc;
       user-select: none;
+      -webkit-user-select: none;
       touch-action: none;
       overflow: hidden;
     }
@@ -51,21 +78,22 @@
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      height: 7px;
+      height: 10px;
       background: #cbd5e1;
       border-radius: 999px;
       outline: none;
+      touch-action: pan-y;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: #4f46e5;
       cursor: pointer;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     }
 
     /* A4 Sheet Visual Aspect Ratio (210mm x 297mm) */
@@ -77,6 +105,11 @@
       box-shadow: 0 14px 34px -6px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
       border: 1px solid #cbd5e1;
       position: relative;
+    }
+
+    /* Sticky Mobile Bottom Bar Safe Area */
+    .mobile-bottom-bar {
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
 
     /* Exact 1:1 Physical A4 Print Styles */
@@ -130,52 +163,50 @@
     <img id="print-target-img" alt="A4 Xerox Sheet" />
   </div>
 
-  <!-- Password-Protected PDF Modal (UIDAI e-Aadhaar Unlock) -->
-  <div id="pdf-password-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </div>
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Unlock Protected PDF</h3>
-          <p class="text-xs text-slate-500">100% local decryption — password stays on your device</p>
-        </div>
-      </div>
-
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 leading-relaxed">
-        <strong>e-Aadhaar Password Hint:</strong> First 4 letters of your name in <strong>CAPITAL LETTERS</strong> + <strong>Year of Birth</strong> (e.g., <span class="font-mono-tech font-bold">RAVI1990</span>).
-      </div>
-
+  <!-- Full-Screen Mobile A4 Sheet Zoom Modal -->
+  <div id="a4-zoom-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-xs flex flex-col">
+    <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
       <div>
-        <label for="pdf-password-input" class="block text-xs font-semibold text-slate-700 mb-1.5">Enter PDF Password</label>
-        <input id="pdf-password-input" type="password" placeholder="e.g., RAVI1990" onkeydown="if(event.key==='Enter') submitPdfPassword()" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-mono-tech" />
-        <p id="pdf-password-error" class="hidden text-xs text-rose-600 font-semibold mt-1.5">Incorrect password. Check CAPS and birth year, then try again.</p>
+        <h3 class="text-sm font-bold">Full A4 Print Preview</h3>
+        <p class="text-[11px] text-slate-400">Pinch or double-tap to inspect card alignment</p>
       </div>
-
+      <button onclick="closeA4ZoomModal()" class="touch-target px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700">
+        ✕ Close
+      </button>
+    </div>
+    <div class="flex-1 overflow-auto p-4 flex items-center justify-center" onclick="if(event.target===this) closeA4ZoomModal()">
+      <img id="a4-zoom-img" alt="Full A4 Preview" class="max-w-full max-h-full bg-white rounded-sm shadow-2xl object-contain" />
+    </div>
+    <div class="p-3 bg-slate-900 border-t border-slate-800 grid grid-cols-2 gap-2.5 shrink-0 mobile-bottom-bar">
+      <button onclick="closeA4ZoomModal(); printA4Sheet();" class="touch-target py-3 px-4 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+        🖨️ Print A4 Now
+      </button>
+      <button onclick="closeA4ZoomModal(); downloadA4PDF();" class="touch-target py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+        📄 Save A4 PDF
+      </button>
+    </div>
+  </div>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button onclick="closePdfPasswordModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+        <button onclick="closePdfPasswordModal()" class="touch-target px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
           Cancel
         </button>
-        <button onclick="submitPdfPassword()" class="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+        <button onclick="submitPdfPassword()" class="touch-target px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
           Unlock &amp; Open
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Banner -->
-  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 transition-all">
-    <span id="toast-icon" class="text-emerald-400 font-bold text-base">✓</span>
-    <span id="toast-message" class="leading-snug">Action completed</span>
+  <!-- Toast Notification Banner (Positioned above sticky mobile bar) -->
+  <div id="toast-box" class="fixed bottom-24 lg:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-40 hidden sm:max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 transition-all">
+    <span id="toast-icon" class="text-emerald-400 font-bold text-base shrink-0">✓</span>
+    <span id="toast-message" class="leading-snug text-xs sm:text-sm">Action completed</span>
   </div>
 
   <!-- Top Utility Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+    <div class="max-w-[1440px] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -185,207 +216,210 @@
             <line x1="14" y1="14" x2="18.5" y2="14" />
           </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Smart ID Xerox Studio</h1>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              100% Offline &amp; Private
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">Smart ID Xerox Studio</h1>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Offline
             </span>
           </div>
           <p class="text-xs text-slate-500 hidden sm:block">Effortless ID card cropping &amp; side-by-side A4 Xerox sheets — zero internet uploads</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="loadDemoCards()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl border border-slate-300 transition flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="loadDemoCards()" class="touch-target px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl border border-slate-300 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
             <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          Try Sample IDs
+          <span>Sample</span>
         </button>
-        <button onclick="downloadStandaloneHTML()" class="px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl border border-indigo-200 transition flex items-center gap-1.5" title="Save a permanent offline copy with PDF engine bundled inside">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button onclick="downloadStandaloneHTML()" class="touch-target px-3 sm:px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl border border-indigo-200 transition flex items-center gap-1.5" title="Save a permanent offline copy with PDF engine bundled inside">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          <span>Save Offline App (.html)</span>
+          <span class="hidden sm:inline">Save Offline App (.html)</span>
+          <span class="sm:hidden">Save App</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- GOAL-FIRST QUICK-START CARDS -->
-  <section class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-5 pb-1">
-    <div class="flex items-center justify-between mb-2.5">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">What do you want to print today? (One-Tap Setup)</h2>
-      <span id="active-goal-badge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
-        Mode: PAN + Aadhaar (Side-by-Side)
+  <!-- GOAL-FIRST QUICK-START CARDS (Horizontal Snap Carousel on Mobile, 4-Col Grid on Desktop) -->
+  <section class="max-w-[1440px] w-full mx-auto px-3.5 sm:px-6 pt-4 pb-1">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <h2 class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">1. Choose Layout Mode</h2>
+      <span id="active-goal-badge" class="text-[11px] sm:text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200 truncate">
+        PAN + Aadhaar
       </span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="flex lg:grid lg:grid-cols-4 gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
       <!-- Goal 1: PAN + Aadhaar Side-by-Side -->
-      <button onclick="selectQuickGoal('pan-aadhaar')" data-goal="pan-aadhaar" class="goal-card text-left p-3.5 rounded-2xl border-2 border-indigo-600 bg-white shadow-sm transition hover:border-indigo-500 flex items-start gap-3">
+      <button onclick="selectQuickGoal('pan-aadhaar')" data-goal="pan-aadhaar" class="goal-card snap-start shrink-0 w-[76vw] sm:w-[270px] lg:w-auto touch-target text-left p-3 sm:p-3.5 rounded-2xl border-2 border-indigo-600 bg-white shadow-sm transition hover:border-indigo-500 flex items-center sm:items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 font-bold text-lg">
           🪪
         </div>
-        <div>
-          <div class="text-sm font-bold text-slate-900">PAN + Aadhaar</div>
-          <div class="text-xs text-slate-500 mt-0.5 leading-snug">Two wallet-sized cards side-by-side on top of A4</div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-slate-900">PAN + Aadhaar</div>
+          <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">Two wallet-sized cards side-by-side</div>
         </div>
       </button>
 
       <!-- Goal 2: Full Aadhaar (Left) + Card (Right) -->
-      <button onclick="selectQuickGoal('full-left-card-right')" data-goal="full-left-card-right" class="goal-card text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition flex items-start gap-3">
+      <button onclick="selectQuickGoal('full-left-card-right')" data-goal="full-left-card-right" class="goal-card snap-start shrink-0 w-[76vw] sm:w-[270px] lg:w-auto touch-target text-left p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition flex items-center sm:items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 font-bold text-lg">
           📄
         </div>
-        <div>
-          <div class="text-sm font-bold text-slate-900">Full Aadhaar (L) + Card (R)</div>
-          <div class="text-xs text-slate-500 mt-0.5 leading-snug">Tall full-length Aadhaar slip on left + PAN card on right</div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-slate-900">Full Aadhaar (L) + Card (R)</div>
+          <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">Tall full Aadhaar on left + PAN on right</div>
         </div>
       </button>
 
       <!-- Goal 3: Single e-Aadhaar PDF -> Front & Back -->
-      <button onclick="selectQuickGoal('eaadhaar-split')" data-goal="eaadhaar-split" class="goal-card text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition flex items-start gap-3">
+      <button onclick="selectQuickGoal('eaadhaar-split')" data-goal="eaadhaar-split" class="goal-card snap-start shrink-0 w-[76vw] sm:w-[270px] lg:w-auto touch-target text-left p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition flex items-center sm:items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 font-bold text-lg">
           ⚡
         </div>
-        <div>
-          <div class="text-sm font-bold text-slate-900">Single e-Aadhaar PDF</div>
-          <div class="text-xs text-slate-500 mt-0.5 leading-snug">Upload 1 UIDAI PDF &amp; auto-split Front &amp; Back</div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-slate-900">Single e-Aadhaar PDF</div>
+          <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">Auto-split Front &amp; Back from 1 PDF</div>
         </div>
       </button>
 
       <!-- Goal 4: 4-Card Family / Multi-ID Sheet -->
-      <button onclick="selectQuickGoal('family-4-cards')" data-goal="family-4-cards" class="goal-card text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition flex items-start gap-3">
+      <button onclick="selectQuickGoal('family-4-cards')" data-goal="family-4-cards" class="goal-card snap-start shrink-0 w-[76vw] sm:w-[270px] lg:w-auto touch-target text-left p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition flex items-center sm:items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 font-bold text-lg">
           👨‍👩‍👧
         </div>
-        <div>
-          <div class="text-sm font-bold text-slate-900">4-Card Family Sheet</div>
-          <div class="text-xs text-slate-500 mt-0.5 leading-snug">Place up to 4 different ID cards on 1 A4 page</div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-slate-900">4-Card Family Sheet</div>
+          <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">Up to 4 ID cards on 1 A4 page</div>
         </div>
       </button>
     </div>
   </section>
 
   <!-- MAIN GUIDED WORKSPACE -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3.5 sm:px-6 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
 
     <!-- LEFT COLUMN (7 cols): Step 1 & Step 2 Guided Cropper + Progressive Advanced Drawer -->
     <section class="lg:col-span-7 flex flex-col gap-4">
 
       <!-- Slot Selector Bar (Adapts automatically between 2-Slot Mode and 4-Card Family Mode) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="px-3.5 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5">
-            <span id="step-number-pill" class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+            <span id="step-number-pill" class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
             <div>
               <h2 id="active-slot-heading" class="font-bold text-slate-900 text-sm sm:text-base">Step 1: Add &amp; Crop Left Side</h2>
-              <p id="active-slot-subheading" class="text-xs text-slate-500">Upload PDF, JPG, PNG or snap a photo with your phone camera</p>
+              <p id="active-slot-subheading" class="text-[11px] sm:text-xs text-slate-500">Upload PDF/Image or snap a photo with your camera</p>
             </div>
           </div>
 
-          <!-- Slot Switcher Pills -->
-          <div id="slot-tabs-container" class="flex flex-wrap items-center bg-slate-200/80 p-1 rounded-xl gap-1">
-            <button onclick="switchActiveSlot('slot1')" data-slot="slot1" class="slot-tab px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm">
+          <!-- Slot Switcher Pills (Full width on mobile for easy thumb tapping) -->
+          <div id="slot-tabs-container" class="grid grid-cols-2 sm:flex items-center bg-slate-200/80 p-1 rounded-xl gap-1 w-full sm:w-auto">
+            <button onclick="switchActiveSlot('slot1')" data-slot="slot1" class="slot-tab touch-target justify-center px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm">
               <span>1. Left Side</span>
-              <span id="dot-slot1" class="w-2 h-2 rounded-full bg-slate-300"></span>
+              <span id="dot-slot1" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
             </button>
-            <button onclick="switchActiveSlot('slot2')" data-slot="slot2" class="slot-tab px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <button onclick="switchActiveSlot('slot2')" data-slot="slot2" class="slot-tab touch-target justify-center px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
               <span>2. Right Side</span>
-              <span id="dot-slot2" class="w-2 h-2 rounded-full bg-slate-300"></span>
+              <span id="dot-slot2" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
             </button>
-            <button onclick="switchActiveSlot('slot3')" data-slot="slot3" class="slot-tab hidden px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <button onclick="switchActiveSlot('slot3')" data-slot="slot3" class="slot-tab hidden touch-target justify-center px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
               <span>3. Bottom-L</span>
-              <span id="dot-slot3" class="w-2 h-2 rounded-full bg-slate-300"></span>
+              <span id="dot-slot3" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
             </button>
-            <button onclick="switchActiveSlot('slot4')" data-slot="slot4" class="slot-tab hidden px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <button onclick="switchActiveSlot('slot4')" data-slot="slot4" class="slot-tab hidden touch-target justify-center px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
               <span>4. Bottom-R</span>
-              <span id="dot-slot4" class="w-2 h-2 rounded-full bg-slate-300"></span>
+              <span id="dot-slot4" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
             </button>
           </div>
         </div>
 
         <!-- Smart Contextual Banner (Appears when multi-page PDF or e-Aadhaar is detected!) -->
-        <div id="smart-context-banner" class="hidden px-4 sm:px-5 py-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2.5">
+        <div id="smart-context-banner" class="hidden px-3.5 sm:px-5 py-3 bg-amber-50 border-b border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-center gap-2 text-xs text-amber-950 font-medium">
             <span class="text-base">💡</span>
             <span id="smart-context-text">Multi-page PDF detected! Want to use Page 2 as the Right Side?</span>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-context-eaadhaar" onclick="autoExtractEAadhaarBothSides()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-context-eaadhaar" onclick="autoExtractEAadhaarBothSides()" class="touch-target px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition">
               ⚡ Auto-Extract e-Aadhaar Front &amp; Back
             </button>
-            <button id="btn-context-page2" onclick="usePdfPage2AsRightSide()" class="hidden px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+            <button id="btn-context-page2" onclick="usePdfPage2AsRightSide()" class="hidden touch-target px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
               Use Page 2 as Right Side →
             </button>
           </div>
         </div>
 
         <!-- Primary Upload, Camera & Smart Crop Toolbar -->
-        <div class="p-4 sm:p-5 border-b border-slate-100 bg-white space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex flex-wrap items-center gap-2">
+        <div class="p-3.5 sm:p-5 border-b border-slate-100 bg-white space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
               <!-- Upload File Button -->
-              <label for="file-input-active" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <label for="file-input-active" class="touch-target cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                 </svg>
-                <span id="upload-btn-label">Choose File (PDF / JPG / PNG)</span>
+                <span id="upload-btn-label">Gallery / PDF</span>
               </label>
               <input id="file-input-active" type="file" accept=".pdf,image/jpeg,image/jpg,image/png,image/webp" class="hidden" onchange="handleFileUpload(event)" />
 
               <!-- Mobile Camera Quick Snap -->
-              <label for="camera-input-active" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-300 transition" title="Take a live photo of your ID card">
-                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <label for="camera-input-active" class="touch-target cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold border border-slate-300 transition" title="Take a live photo of your ID card">
+                <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                   <circle cx="12" cy="13" r="3" />
                 </svg>
-                <span>Camera</span>
+                <span>Take Photo</span>
               </label>
               <input id="camera-input-active" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileUpload(event)" />
 
               <!-- Reuse Other Slot's File -->
-              <button id="btn-reuse-source" onclick="reusePreviousSlotSource()" class="hidden px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
+              <button id="btn-reuse-source" onclick="reusePreviousSlotSource()" class="hidden col-span-2 touch-target px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition">
                 Use Left's File Here
               </button>
             </div>
 
             <!-- PDF Page Selector -->
-            <div id="pdf-page-controls" class="hidden items-center gap-2 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-xl">
-              <span class="text-xs font-semibold text-slate-700">Page:</span>
-              <button onclick="changePdfPage(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-900 font-bold hover:bg-slate-50 flex items-center justify-center">‹</button>
-              <span id="pdf-page-indicator" class="text-xs font-mono-tech font-bold text-slate-900 px-1">1 / 1</span>
-              <button onclick="changePdfPage(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-900 font-bold hover:bg-slate-50 flex items-center justify-center">›</button>
+            <div id="pdf-page-controls" class="hidden items-center justify-between sm:justify-start gap-2 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-xl">
+              <span class="text-xs font-semibold text-slate-700">PDF Page:</span>
+              <div class="flex items-center gap-2">
+                <button onclick="changePdfPage(-1)" class="w-9 h-9 rounded-lg bg-white border border-slate-300 text-slate-900 font-bold hover:bg-slate-50 flex items-center justify-center">‹</button>
+                <span id="pdf-page-indicator" class="text-xs font-mono-tech font-bold text-slate-900 px-1.5">1 / 1</span>
+                <button onclick="changePdfPage(1)" class="w-9 h-9 rounded-lg bg-white border border-slate-300 text-slate-900 font-bold hover:bg-slate-50 flex items-center justify-center">›</button>
+              </div>
             </div>
           </div>
 
-          <!-- Simple Shape Presets & Smart Auto-Detect -->
-          <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="setAspectRatio('cr80')" data-ratio="cr80" class="ratio-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs">
+          <!-- Simple Shape Presets & Smart Auto-Detect (Horizontal scroll on narrow phones) -->
+          <div class="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button onclick="setAspectRatio('cr80')" data-ratio="cr80" class="ratio-btn touch-target shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs">
                 PAN / ID Card
               </button>
-              <button onclick="setAspectRatio('aadhaar')" data-ratio="aadhaar" class="ratio-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              <button onclick="setAspectRatio('aadhaar')" data-ratio="aadhaar" class="ratio-btn touch-target shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
                 Aadhaar Cutout
               </button>
-              <button onclick="setAspectRatio('tall-aadhaar')" data-ratio="tall-aadhaar" class="ratio-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              <button onclick="setAspectRatio('tall-aadhaar')" data-ratio="tall-aadhaar" class="ratio-btn touch-target shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
                 Full Tall Aadhaar
               </button>
-              <button onclick="setAspectRatio('free')" data-ratio="free" class="ratio-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
-                Freeform / Full Page
+              <button onclick="setAspectRatio('free')" data-ratio="free" class="ratio-btn touch-target shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                Freeform / Full
               </button>
             </div>
 
             <!-- Crop Tool Mode: Box vs 4-Corner Perspective -->
-            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-              <button id="mode-box-btn" onclick="setCropMode('box')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition">
+            <div class="grid grid-cols-2 sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button id="mode-box-btn" onclick="setCropMode('box')" class="touch-target px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition">
                 Box Crop
               </button>
-              <button id="mode-quad-btn" onclick="setCropMode('quad')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition" title="Drag 4 corners onto a tilted photo to straighten it">
+              <button id="mode-quad-btn" onclick="setCropMode('quad')" class="touch-target px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition" title="Drag 4 corners onto a tilted photo to straighten it">
                 4-Corner Straighten
               </button>
             </div>
@@ -393,14 +427,14 @@
         </div>
 
         <!-- Large Touch-Friendly Interactive Cropper Stage -->
-        <div class="p-4 sm:p-5">
-          <div id="cropper-container" class="cropper-stage w-full h-[330px] sm:h-[400px] rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center relative cursor-pointer"
+        <div class="p-3.5 sm:p-5">
+          <div id="cropper-container" class="cropper-stage w-full h-[320px] sm:h-[400px] rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center relative cursor-pointer"
                onclick="if(!appState.slots[appState.activeSlot].sourceImage) document.getElementById('file-input-active').click()"
                ondragover="event.preventDefault(); this.classList.add('border-indigo-500', 'bg-indigo-50/40');"
                ondragleave="this.classList.remove('border-indigo-500', 'bg-indigo-50/40');"
                ondrop="handleDrop(event)">
             
-            <div id="cropper-empty-state" class="text-center p-6 max-w-sm">
+            <div id="cropper-empty-state" class="text-center p-5 max-w-sm">
               <div class="w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-200 mx-auto flex items-center justify-center text-indigo-600 mb-3">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -413,30 +447,30 @@
             <canvas id="cropper-canvas" class="hidden max-w-full max-h-full block cursor-crosshair" onclick="event.stopPropagation()"></canvas>
           </div>
 
-          <!-- Smart Helper Action Bar under Cropper -->
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="smartAutoDetectCard()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition flex items-center gap-1">
-                <span>✨ Auto-Detect Card</span>
+          <!-- Smart Helper Action Bar under Cropper (Touch-friendly 44px buttons) -->
+          <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5">
+              <button onclick="smartAutoDetectCard()" class="touch-target px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition flex items-center justify-center gap-1">
+                <span>✨ Auto-Snap</span>
               </button>
-              <button onclick="selectFullPageCrop()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 transition">
-                Select Full Page
+              <button onclick="selectFullPageCrop()" class="touch-target px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 transition flex items-center justify-center">
+                Full Page
               </button>
-              <button onclick="autoPresetBottomAadhaar()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition">
-                Bottom e-Aadhaar
+              <button onclick="autoPresetBottomAadhaar()" class="touch-target px-2.5 sm:px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition flex items-center justify-center">
+                e-Aadhaar
               </button>
             </div>
 
-            <div class="flex items-center gap-1.5">
-              <button onclick="rotateActiveSlot(90)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition" title="Rotate 90 degrees clockwise">
-                ↻ Rotate 90°
+            <div class="grid grid-cols-3 sm:flex items-center gap-1.5">
+              <button onclick="rotateActiveSlot(90)" class="touch-target px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition flex items-center justify-center" title="Rotate 90 degrees clockwise">
+                ↻ 90°
               </button>
-              <button onclick="resetCropBox()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+              <button onclick="resetCropBox()" class="touch-target px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition flex items-center justify-center">
                 Reset
               </button>
               <!-- Next Step Guided Button -->
-              <button id="btn-next-step-guide" onclick="advanceToNextSlot()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1">
-                <span>Next: Right Side</span>
+              <button id="btn-next-step-guide" onclick="advanceToNextSlot()" class="touch-target px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-1">
+                <span>Next</span>
                 <span>→</span>
               </button>
             </div>
@@ -446,40 +480,40 @@
 
       <!-- PROGRESSIVE DISCLOSURE: COLLAPSIBLE ADVANCED POLISH & KYC STAMP DRAWER -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <button onclick="toggleAdvancedDrawer()" class="w-full px-4 sm:px-5 py-3.5 bg-slate-50 hover:bg-slate-100/80 transition flex items-center justify-between text-left">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold">🎛️</span>
-            <div>
-              <h3 class="text-sm font-bold text-slate-800">Xerox Polish, Custom Sizes &amp; Self-Attested Stamp</h3>
-              <p class="text-xs text-slate-500">B&amp;W Xerox mode, background whitening, mm widths &amp; KYC stamp</p>
+        <button onclick="toggleAdvancedDrawer()" class="touch-target w-full px-3.5 sm:px-5 py-3.5 bg-slate-50 hover:bg-slate-100/80 transition flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold shrink-0">🎛️</span>
+            <div class="min-w-0">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800 truncate">Xerox Polish, Sizes &amp; Self-Attested Stamp</h3>
+              <p class="text-[11px] text-slate-500 truncate">B&amp;W Xerox mode, whiten background, mm widths &amp; stamp</p>
             </div>
           </div>
-          <span id="advanced-chevron" class="text-xs font-bold text-indigo-600 bg-white px-3 py-1 rounded-lg border border-slate-200">
-            Show Options ▼
+          <span id="advanced-chevron" class="text-xs font-bold text-indigo-600 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 shrink-0">
+            Options ▼
           </span>
         </button>
 
-        <div id="advanced-drawer-body" class="hidden p-4 sm:p-5 border-t border-slate-200 space-y-5">
+        <div id="advanced-drawer-body" class="hidden p-3.5 sm:p-5 border-t border-slate-200 space-y-5">
           <!-- Row 1: Xerox Look Presets -->
           <div>
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <label class="text-xs font-bold text-slate-600 uppercase tracking-wider">Print Look (<span id="adv-slot-label" class="text-indigo-600">1. Left Side</span>)</label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-slate-700">
-                <input id="chk-auto-landscape" type="checkbox" checked onchange="updateSlotSetting('autoLandscape', this.checked)" class="w-3.5 h-3.5 rounded text-indigo-600 border-slate-300" />
-                <span>Auto-Landscape Fit (turns vertical phone photos sideways)</span>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 py-1">
+                <input id="chk-auto-landscape" type="checkbox" checked onchange="updateSlotSetting('autoLandscape', this.checked)" class="w-4 h-4 rounded text-indigo-600 border-slate-300" />
+                <span>Auto-Landscape Fit</span>
               </label>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button onclick="setFilterPreset('original')" data-filter="original" class="filter-btn py-2 px-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs">
+              <button onclick="setFilterPreset('original')" data-filter="original" class="filter-btn touch-target py-2.5 px-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs">
                 Original Color
               </button>
-              <button onclick="setFilterPreset('enhanced')" data-filter="enhanced" class="filter-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              <button onclick="setFilterPreset('enhanced')" data-filter="enhanced" class="filter-btn touch-target py-2.5 px-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
                 Crisp Color Scan
               </button>
-              <button onclick="setFilterPreset('xerox-bw')" data-filter="xerox-bw" class="filter-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              <button onclick="setFilterPreset('xerox-bw')" data-filter="xerox-bw" class="filter-btn touch-target py-2.5 px-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
                 Clean Xerox B&amp;W
               </button>
-              <button onclick="setFilterPreset('photo-bw')" data-filter="photo-bw" class="filter-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              <button onclick="setFilterPreset('photo-bw')" data-filter="photo-bw" class="filter-btn touch-target py-2.5 px-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
                 Photo Boost B&amp;W
               </button>
             </div>
@@ -488,21 +522,21 @@
           <!-- Row 2: Fine Sliders (Whiten Background, Straighten Tilt, Contrast) -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
             <div>
-              <div class="flex justify-between text-xs mb-1">
+              <div class="flex justify-between text-xs mb-2">
                 <span class="font-semibold text-slate-700">Whiten Paper BG</span>
                 <span id="val-whiten" class="font-mono-tech font-bold text-indigo-600">0%</span>
               </div>
               <input id="slider-whiten" type="range" min="0" max="75" step="5" value="0" oninput="updateSlotSetting('whitenBg', parseInt(this.value))" class="w-full" />
             </div>
             <div>
-              <div class="flex justify-between text-xs mb-1">
+              <div class="flex justify-between text-xs mb-2">
                 <span class="font-semibold text-slate-700">Fine Tilt Angle</span>
                 <span id="val-straighten" class="font-mono-tech font-bold text-indigo-600">0°</span>
               </div>
               <input id="slider-straighten" type="range" min="-15" max="15" step="0.5" value="0" oninput="updateSlotSetting('straighten', parseFloat(this.value))" class="w-full" />
             </div>
             <div>
-              <div class="flex justify-between text-xs mb-1">
+              <div class="flex justify-between text-xs mb-2">
                 <span class="font-semibold text-slate-700">Text Contrast</span>
                 <span id="val-contrast" class="font-mono-tech font-bold text-indigo-600">100%</span>
               </div>
@@ -511,23 +545,23 @@
           </div>
 
           <!-- Row 3: Physical Widths (mm) & Vertical Alignment -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <div class="flex justify-between text-xs mb-1">
+              <div class="flex justify-between text-xs mb-2">
                 <span class="font-semibold text-slate-700">Left Width</span>
                 <span id="val-left-width" class="font-mono-tech font-bold text-indigo-600">86 mm</span>
               </div>
               <input id="slider-left-width" type="range" min="55" max="130" step="1" value="86" oninput="updateSlotWidthMm('slot1', parseInt(this.value))" class="w-full" />
             </div>
             <div>
-              <div class="flex justify-between text-xs mb-1">
+              <div class="flex justify-between text-xs mb-2">
                 <span class="font-semibold text-slate-700">Right Width</span>
                 <span id="val-right-width" class="font-mono-tech font-bold text-indigo-600">86 mm</span>
               </div>
               <input id="slider-right-width" type="range" min="55" max="130" step="1" value="86" oninput="updateSlotWidthMm('slot2', parseInt(this.value))" class="w-full" />
             </div>
             <div>
-              <div class="flex justify-between text-xs mb-1">
+              <div class="flex justify-between text-xs mb-2">
                 <span class="font-semibold text-slate-700">Gap Between</span>
                 <span id="val-card-gap" class="font-mono-tech font-bold text-indigo-600">10 mm</span>
               </div>
@@ -536,23 +570,23 @@
           </div>
 
           <!-- Row 4: Self-Attested KYC Stamp & Borders -->
-          <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-3">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-800">
+              <label class="touch-target inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
                 <input id="chk-self-attested" type="checkbox" onchange="updateStampConfig('enabled', this.checked)" class="w-4 h-4 rounded text-indigo-600 border-slate-300" />
                 <span>Add "Self-Attested" KYC Stamp</span>
               </label>
-              <input id="input-stamp-text" type="text" value="SELF ATTESTED" oninput="updateStampConfig('text', this.value)" class="hidden px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-mono-tech uppercase text-slate-800 w-36" />
+              <input id="input-stamp-text" type="text" value="SELF ATTESTED" oninput="updateStampConfig('text', this.value)" class="hidden px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono-tech uppercase text-slate-800 w-40" />
             </div>
 
-            <div class="flex items-center gap-3">
-              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
-                <span class="text-[11px] font-semibold text-slate-500 px-1">Align:</span>
-                <button id="btn-align-top" onclick="setVerticalAlign('top')" class="px-2 py-0.5 rounded text-xs font-bold bg-white text-indigo-700 shadow-xs">Top</button>
-                <button id="btn-align-center" onclick="setVerticalAlign('center')" class="px-2 py-0.5 rounded text-xs font-semibold text-slate-600">Center</button>
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <span class="text-[11px] font-semibold text-slate-500 px-1.5">Align:</span>
+                <button id="btn-align-top" onclick="setVerticalAlign('top')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs">Top</button>
+                <button id="btn-align-center" onclick="setVerticalAlign('center')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600">Center</button>
               </div>
-              <label class="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-slate-700">
-                <input id="chk-cut-border" type="checkbox" checked onchange="updateSheetConfig('showBorder', this.checked)" class="w-3.5 h-3.5 rounded text-indigo-600" />
+              <label class="touch-target inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-slate-700">
+                <input id="chk-cut-border" type="checkbox" checked onchange="updateSheetConfig('showBorder', this.checked)" class="w-4 h-4 rounded text-indigo-600" />
                 <span>Cut Border</span>
               </label>
             </div>
@@ -563,37 +597,39 @@
     </section>
 
     <!-- RIGHT COLUMN (5 cols): Step 3 Live A4 Xerox Print Preview & One-Tap Actions -->
-    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-      <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+    <section id="a4-preview-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col scroll-mt-16">
+      <div class="px-3.5 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center">✓</span>
+          <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">✓</span>
           <div>
             <h2 class="font-bold text-slate-900 text-sm sm:text-base">Live A4 Print Sheet</h2>
             <p class="text-[11px] text-slate-500">Exact physical scale (210 × 297 mm)</p>
           </div>
         </div>
 
-        <button onclick="swapLeftAndRightSlots()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-300 shadow-2xs transition flex items-center gap-1.5" title="Swap Left and Right sides">
-          <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-          </svg>
-          Swap L ↔ R
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openA4ZoomModal()" class="touch-target px-2.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-300 shadow-2xs transition flex items-center gap-1" title="Inspect A4 sheet full screen">
+            <span>🔍 Zoom</span>
+          </button>
+          <button onclick="swapLeftAndRightSlots()" class="touch-target px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-300 shadow-2xs transition flex items-center gap-1" title="Swap Left and Right sides">
+            <span>⇄ Swap</span>
+          </button>
+        </div>
       </div>
 
       <!-- A4 Live Preview Canvas -->
-      <div class="p-4 sm:p-5 bg-slate-100/90 flex flex-col items-center justify-center">
-        <div class="a4-preview-wrapper rounded-sm overflow-hidden flex items-center justify-center">
+      <div class="p-3.5 sm:p-5 bg-slate-100/90 flex flex-col items-center justify-center">
+        <div class="a4-preview-wrapper rounded-sm overflow-hidden flex items-center justify-center cursor-zoom-in" onclick="openA4ZoomModal()">
           <canvas id="a4-preview-canvas" class="w-full h-full block"></canvas>
         </div>
         <p class="text-[11px] text-slate-500 mt-2.5 text-center">
-          Tip: In your printer dialog, keep <strong>Scale at 100%</strong> for exact wallet card size.
+          Tap sheet to zoom • Keep printer <strong>Scale at 100%</strong> for exact wallet card size.
         </p>
       </div>
 
       <!-- Primary Print & Save Actions -->
-      <div class="p-4 sm:p-5 bg-white border-t border-slate-200 space-y-2.5">
-        <button onclick="printA4Sheet()" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2.5 transition">
+      <div class="p-3.5 sm:p-5 bg-white border-t border-slate-200 space-y-2.5">
+        <button onclick="printA4Sheet()" class="touch-target w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2.5 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
@@ -601,14 +637,14 @@
         </button>
 
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="downloadA4PDF()" class="py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
-            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button onclick="downloadA4PDF()" class="touch-target py-3 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             Download A4 PDF
           </button>
-          <button onclick="downloadA4Image('png')" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300 flex items-center justify-center gap-1.5 transition">
-            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button onclick="downloadA4Image('png')" class="touch-target py-3 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300 flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             Save High-Res PNG
@@ -618,6 +654,21 @@
     </section>
 
   </main>
+
+  <!-- STICKY MOBILE BOTTOM ACTION BAR (Hidden on Desktop >= 1024px) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] px-3 pt-2 mobile-bottom-bar">
+    <div class="grid grid-cols-3 gap-2 max-w-lg mx-auto">
+      <button onclick="openA4ZoomModal()" class="touch-target py-2.5 px-2 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300 flex items-center justify-center gap-1">
+        <span>👁️ Preview A4</span>
+      </button>
+      <button onclick="downloadA4PDF()" class="touch-target py-2.5 px-2 rounded-xl bg-slate-900 active:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1">
+        <span>📄 Save PDF</span>
+      </button>
+      <button onclick="printA4Sheet()" class="touch-target py-2.5 px-2 rounded-xl bg-indigo-600 active:bg-indigo-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1">
+        <span>🖨️ Print A4</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Complete Client-Side Application Script -->
   <script>
@@ -696,6 +747,9 @@
     const dragState = {
       active: false,
       mode: null,
+      isTouch: false,
+      pointerX: 0,
+      pointerY: 0,
       startX: 0,
       startY: 0,
       startCrop: null,
@@ -711,766 +765,104 @@
       document.querySelectorAll('.goal-card').forEach(card => {
         const isSel = card.dataset.goal === goalId;
         card.className = isSel
-          ? 'goal-card text-left p-3.5 rounded-2xl border-2 border-indigo-600 bg-white shadow-sm transition flex items-start gap-3'
-          : 'goal-card text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition flex items-start gap-3';
+          ? 'goal-card snap-start shrink-0 w-[76vw] sm:w-[270px] lg:w-auto touch-target text-left p-3 sm:p-3.5 rounded-2xl border-2 border-indigo-600 bg-white shadow-sm transition hover:border-indigo-500 flex items-center sm:items-start gap-3'
+          : 'goal-card snap-start shrink-0 w-[76vw] sm:w-[270px] lg:w-auto touch-target text-left p-3 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition flex items-center sm:items-start gap-3';
       });
-
-      const slot3Tab = document.querySelector('[data-slot="slot3"]');
-      const slot4Tab = document.querySelector('[data-slot="slot4"]');
-      const badge = document.getElementById('active-goal-badge');
-
-      if (goalId === 'family-4-cards') {
-        slot3Tab.classList.remove('hidden');
-        slot4Tab.classList.remove('hidden');
-        appState.sheet.layout = 'family-4';
-        appState.slots.slot1.printWidthMm = 86;
-        appState.slots.slot2.printWidthMm = 86;
-        appState.slots.slot3.printWidthMm = 86;
-        appState.slots.slot4.printWidthMm = 86;
-        badge.textContent = 'Mode: 4-Card Family / Multi-ID Sheet';
-        showToast('4-Card Family Sheet ready — upload up to 4 cards!');
-      } else {
-        slot3Tab.classList.add('hidden');
-        slot4Tab.classList.add('hidden');
-        if (appState.activeSlot === 'slot3' || appState.activeSlot === 'slot4') {
-          appState.activeSlot = 'slot1';
-        }
-
-        if (goalId === 'full-left-card-right') {
-          appState.sheet.layout = 'tall-left-card-right';
-          appState.slots.slot1.printWidthMm = 94;
-          appState.slots.slot2.printWidthMm = 86;
-          if (!appState.slots.slot1.sourceImage) appState.slots.slot1.aspectPreset = 'tall-aadhaar';
-          if (!appState.slots.slot2.sourceImage) appState.slots.slot2.aspectPreset = 'cr80';
-          badge.textContent = 'Mode: Full Aadhaar (Left) + Card (Right)';
-          showToast('Mixed layout set: Full Aadhaar on Left + Wallet Card on Right');
-        } else if (goalId === 'eaadhaar-split') {
-          appState.sheet.layout = 'side-by-side';
-          appState.slots.slot1.printWidthMm = 86;
-          appState.slots.slot2.printWidthMm = 86;
-          appState.slots.slot1.aspectPreset = 'aadhaar';
-          appState.slots.slot2.aspectPreset = 'aadhaar';
-          badge.textContent = 'Mode: Single e-Aadhaar PDF -> Front & Back';
-          showToast('Upload your e-Aadhaar PDF — both sides will split automatically!');
-        } else {
-          appState.sheet.layout = 'side-by-side';
-          appState.slots.slot1.printWidthMm = 86;
-          appState.slots.slot2.printWidthMm = 86;
-          badge.textContent = 'Mode: PAN + Aadhaar (Side-by-Side)';
-        }
-      }
-
-      syncAdvancedSliders();
-      switchActiveSlot(appState.activeSlot);
-      renderA4Sheet();
-    }
-
-    function switchActiveSlot(slotKey) {
-      appState.activeSlot = slotKey;
-
-      const meta = {
-        slot1: { num: '1', title: 'Step 1: Add & Crop Left Side', empty: 'Tap or Drop Left Side Document', nextLabel: 'Next: Right Side', nextSlot: 'slot2' },
-        slot2: { num: '2', title: 'Step 2: Add & Crop Right Side', empty: 'Tap or Drop Right Side Document', nextLabel: appState.goal === 'family-4-cards' ? 'Next: Card 3' : 'Done (Print Ready)', nextSlot: appState.goal === 'family-4-cards' ? 'slot3' : null },
-        slot3: { num: '3', title: 'Step 3: Add & Crop Card 3 (Bottom-Left)', empty: 'Tap or Drop 3rd ID Card', nextLabel: 'Next: Card 4', nextSlot: 'slot4' },
-        slot4: { num: '4', title: 'Step 4: Add & Crop Card 4 (Bottom-Right)', empty: 'Tap or Drop 4th ID Card', nextLabel: 'Done (Print Ready)', nextSlot: null }
-      };
-
-      const info = meta[slotKey];
-      document.getElementById('step-number-pill').textContent = info.num;
-      document.getElementById('active-slot-heading').textContent = info.title;
-      document.getElementById('empty-side-title').textContent = info.empty;
-      document.getElementById('adv-slot-label').textContent = `${info.num}. ${slotKey === 'slot1' ? 'Left Side' : slotKey === 'slot2' ? 'Right Side' : slotKey}`;
-
-      const nextBtn = document.getElementById('btn-next-step-guide');
-      if (info.nextSlot) {
-        nextBtn.classList.remove('hidden');
-        nextBtn.querySelector('span').textContent = info.nextLabel;
-      } else {
-        nextBtn.classList.add('hidden');
-      }
-
+// ... existing code ... -->
       document.querySelectorAll('.slot-tab').forEach(btn => {
         const isSel = btn.dataset.slot === slotKey;
         const hiddenCls = btn.classList.contains('hidden') ? ' hidden' : '';
         btn.className = isSel
-          ? `slot-tab${hiddenCls} px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm`
-          : `slot-tab${hiddenCls} px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900`;
+          ? `slot-tab${hiddenCls} touch-target justify-center px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm`
+          : `slot-tab${hiddenCls} touch-target justify-center px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900`;
       });
-
-      // Offer one-tap file reuse when on Slot 2/3/4 and Slot 1 already has a file
-      const btnReuse = document.getElementById('btn-reuse-source');
-      if (slotKey !== 'slot1' && appState.slots.slot1.sourceImage) {
-        btnReuse.classList.remove('hidden');
-      } else {
-        btnReuse.classList.add('hidden');
-      }
-
-      updateSmartContextBanner();
-      updatePdfControlsUI();
-      syncSlotControlsUI();
-      renderCropperCanvas();
-    }
-
-    function advanceToNextSlot() {
-      const order = appState.goal === 'family-4-cards'
-        ? ['slot1', 'slot2', 'slot3', 'slot4']
-        : ['slot1', 'slot2'];
-      const idx = order.indexOf(appState.activeSlot);
-      if (idx >= 0 && idx < order.length - 1) {
-        switchActiveSlot(order[idx + 1]);
-      }
-    }
-
-    function updateSlotDots() {
-      ['slot1', 'slot2', 'slot3', 'slot4'].forEach(k => {
-        const dot = document.getElementById(`dot-${k}`);
-        if (dot) {
-          dot.className = appState.slots[k].sourceImage
-            ? 'w-2 h-2 rounded-full bg-emerald-500'
-            : 'w-2 h-2 rounded-full bg-slate-300';
-        }
-      });
-    }
-
-    function updateSmartContextBanner() {
-      const s = appState.slots[appState.activeSlot];
-      const banner = document.getElementById('smart-context-banner');
-      const text = document.getElementById('smart-context-text');
-      const btnAadhaar = document.getElementById('btn-context-eaadhaar');
-      const btnPage2 = document.getElementById('btn-context-page2');
-
-      if (!s.sourceImage) {
-        banner.classList.add('hidden');
-        return;
-      }
-
-      const isPortraitDoc = s.sourceImage.height > s.sourceImage.width * 1.15;
-      const hasMultiPages = s.pdfDoc && s.pdfTotalPages > 1;
-
-      if (hasMultiPages || isPortraitDoc) {
-        banner.classList.remove('hidden');
-        if (hasMultiPages && appState.activeSlot === 'slot1') {
-          text.textContent = `Loaded ${s.pdfTotalPages}-page PDF! Use Page 2 on the Right Side or split e-Aadhaar:`;
-          btnPage2.classList.remove('hidden');
-          btnAadhaar.classList.remove('hidden');
-        } else {
-          text.textContent = 'Full-page Aadhaar / Letter detected! Split Front & Back in 1 click:';
-          btnPage2.classList.add('hidden');
-          btnAadhaar.classList.remove('hidden');
-        }
-      } else {
-        banner.classList.add('hidden');
-      }
-    }
-
-    function toggleAdvancedDrawer() {
-      const body = document.getElementById('advanced-drawer-body');
-      const chev = document.getElementById('advanced-chevron');
-      const isHidden = body.classList.contains('hidden');
-      if (isHidden) {
-        body.classList.remove('hidden');
-        chev.textContent = 'Hide Options ▲';
-      } else {
-        body.classList.add('hidden');
-        chev.textContent = 'Show Options ▼';
-      }
-    }
-
-    // =========================================================================
-    // 3. FILE UPLOAD, SAFE DOWNSAMPLING, ENCRYPTED PDF & AUTO-SPLIT
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(message, isError = false) {
-      const box = document.getElementById('toast-box');
-      const icon = document.getElementById('toast-icon');
-      const msg = document.getElementById('toast-message');
-      icon.textContent = isError ? '⚠' : '✓';
-      icon.className = isError ? 'text-amber-400 font-bold text-base' : 'text-emerald-400 font-bold text-base';
-      msg.textContent = message;
-      box.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
-    }
-
-    function handleDrop(e) {
-      e.preventDefault();
-      const container = document.getElementById('cropper-container');
-      container.classList.remove('border-indigo-500', 'bg-indigo-50/40');
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-        processUploadedFile(e.dataTransfer.files[0]);
-      }
-    }
-
-    function handleFileUpload(e) {
-      if (e.target.files && e.target.files[0]) {
-        processUploadedFile(e.target.files[0]);
-        e.target.value = '';
-      }
-    }
-
-    function normalizeSourceCanvas(imgOrCanvas, maxEdge = 2800) {
-      const srcW = imgOrCanvas.width;
-      const srcH = imgOrCanvas.height;
-      const scale = Math.min(1, maxEdge / Math.max(srcW, srcH));
-      const outW = Math.round(srcW * scale);
-      const outH = Math.round(srcH * scale);
-      const c = document.createElement('canvas');
-      c.width = outW;
-      c.height = outH;
-      c.getContext('2d').drawImage(imgOrCanvas, 0, 0, outW, outH);
-      return c;
-    }
-
-    async function processUploadedFile(file) {
-      const slotKey = appState.activeSlot;
-      const fileType = file.type.toLowerCase();
-      const fileName = file.name.toLowerCase();
-
-      try {
-        if (fileType === 'application/pdf' || fileName.endsWith('.pdf')) {
-          if (typeof pdfjsLib === 'undefined') {
-            showToast('PDF engine offline. Click "Save Offline App (.html)" while online once to bundle PDF support.', true);
-            return;
-          }
-          showToast('Opening PDF locally...');
-          const arrayBuffer = await file.arrayBuffer();
-          await loadPdfFromArrayBuffer(arrayBuffer, file.name, slotKey);
-        } else if (fileType.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(fileName)) {
-          const dataUrl = await readFileAsDataURL(file);
-          const img = await loadImageElement(dataUrl);
-          const safeCanvas = normalizeSourceCanvas(img, 2800);
-
-          const s = appState.slots[slotKey];
-          s.pdfDoc = null;
-          s.pdfTotalPages = 1;
-          s.pdfPageNum = 1;
-          s.fileName = file.name;
-          s.sourceImage = safeCanvas;
-          initializeDefaultCropForSlot(slotKey);
-          updatePdfControlsUI();
-          updateSlotDots();
-          updateSmartContextBanner();
-          renderCropperCanvas();
-          renderA4Sheet();
-          showToast(`Loaded ${file.name}`);
-        } else {
-          showToast('Please select a PDF, JPG, JPEG, or PNG file.', true);
-        }
-      } catch (err) {
-        console.error(err);
-        showToast('Could not read file. Please check that it is a valid PDF or image.', true);
-      }
-    }
-
-    async function loadPdfFromArrayBuffer(arrayBuffer, fileName, slotKey, password = undefined) {
-      try {
-        const loadingTask = pdfjsLib.getDocument({
-          data: arrayBuffer.slice(0),
-          password: password
-        });
-        const pdfDoc = await loadingTask.promise;
-        const s = appState.slots[slotKey];
-        s.pdfDoc = pdfDoc;
-        s.pdfTotalPages = pdfDoc.numPages;
-        s.pdfPageNum = 1;
-        s.fileName = fileName;
-        await renderPdfPageToSlot(slotKey, 1);
-        closePdfPasswordModal();
-
-        // If the user explicitly picked the "Single e-Aadhaar PDF" quick-start card, auto-split immediately!
-        if (appState.goal === 'eaadhaar-split' && slotKey === 'slot1') {
-          autoExtractEAadhaarBothSides();
-        } else {
-          showToast(`Loaded PDF (${pdfDoc.numPages} page${pdfDoc.numPages > 1 ? 's' : ''})`);
-        }
-      } catch (err) {
-        if (err && (err.name === 'PasswordException' || String(err.message).toLowerCase().includes('password'))) {
-          pendingEncryptedPdf = { arrayBuffer, fileName, slotKey };
-          openPdfPasswordModal(Boolean(password));
-        } else {
-          throw err;
-        }
-      }
-    }
-
-    function openPdfPasswordModal(wasWrong = false) {
-      const modal = document.getElementById('pdf-password-modal');
-      const input = document.getElementById('pdf-password-input');
-      const err = document.getElementById('pdf-password-error');
-      modal.classList.remove('hidden');
-      if (wasWrong) {
-        err.classList.remove('hidden');
-      } else {
-        err.classList.add('hidden');
-        input.value = '';
-      }
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function closePdfPasswordModal() {
-      document.getElementById('pdf-password-modal').classList.add('hidden');
-      pendingEncryptedPdf = null;
-    }
-
-    async function submitPdfPassword() {
-      if (!pendingEncryptedPdf) return;
-      const pwd = document.getElementById('pdf-password-input').value.trim();
-      if (!pwd) return;
-      const { arrayBuffer, fileName, slotKey } = pendingEncryptedPdf;
-      await loadPdfFromArrayBuffer(arrayBuffer, fileName, slotKey, pwd);
-    }
-
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function loadImageElement(src) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = src;
-      });
-    }
-
-    async function renderPdfPageToSlot(slotKey, pageNum) {
-      const s = appState.slots[slotKey];
-      if (!s.pdfDoc) return;
-      const page = await s.pdfDoc.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 3.0 });
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = viewport.width;
-      offCanvas.height = viewport.height;
-      await page.render({ canvasContext: offCanvas.getContext('2d'), viewport }).promise;
-
-      s.sourceImage = normalizeSourceCanvas(offCanvas, 2800);
-      s.pdfPageNum = pageNum;
-      initializeDefaultCropForSlot(slotKey);
-      updatePdfControlsUI();
-      updateSlotDots();
-      updateSmartContextBanner();
-      renderCropperCanvas();
-      renderA4Sheet();
-    }
-
-    function updatePdfControlsUI() {
-      const s = appState.slots[appState.activeSlot];
-      const box = document.getElementById('pdf-page-controls');
-      if (s.pdfDoc && s.pdfTotalPages > 1) {
-        box.classList.remove('hidden');
-        box.classList.add('flex');
-        document.getElementById('pdf-page-indicator').textContent = `${s.pdfPageNum} / ${s.pdfTotalPages}`;
-      } else {
-        box.classList.add('hidden');
-        box.classList.remove('flex');
-      }
-    }
-
-    async function changePdfPage(delta) {
-      const slotKey = appState.activeSlot;
-      const s = appState.slots[slotKey];
-      if (!s.pdfDoc) return;
-      const next = s.pdfPageNum + delta;
-      if (next >= 1 && next <= s.pdfTotalPages) {
-        await renderPdfPageToSlot(slotKey, next);
-      }
-    }
-
-    async function usePdfPage2AsRightSide() {
-      const s1 = appState.slots.slot1;
-      if (!s1.pdfDoc || s1.pdfTotalPages < 2) return;
-      const s2 = appState.slots.slot2;
-      s2.pdfDoc = s1.pdfDoc;
-      s2.pdfTotalPages = s1.pdfTotalPages;
-      s2.fileName = s1.fileName;
-      s2.aspectPreset = s1.aspectPreset;
-      await renderPdfPageToSlot('slot2', 2);
-      switchActiveSlot('slot2');
-      showToast('Placed PDF Page 2 into Right Side!');
-    }
-
-    function autoExtractEAadhaarBothSides() {
-      const srcSlot = appState.slots[appState.activeSlot];
-      if (!srcSlot.sourceImage) return;
-
-      ['slot1', 'slot2'].forEach(k => {
-        const target = appState.slots[k];
-        target.sourceImage = srcSlot.sourceImage;
-        target.pdfDoc = srcSlot.pdfDoc;
-        target.pdfTotalPages = srcSlot.pdfTotalPages;
-        target.pdfPageNum = srcSlot.pdfPageNum;
-        target.fileName = srcSlot.fileName;
-        target.cropMode = 'box';
-        target.aspectPreset = 'aadhaar';
-        target.printWidthMm = 86;
-      });
-
-      appState.slots.slot1.crop = { x: 0.065, y: 0.66, w: 0.425, h: 0.275 };
-      appState.slots.slot2.crop = { x: 0.510, y: 0.66, w: 0.425, h: 0.275 };
-      appState.sheet.layout = 'side-by-side';
-
-      updateSlotDots();
-      syncSlotControlsUI();
-      renderCropperCanvas();
-      renderA4Sheet();
-      showToast('Auto-extracted e-Aadhaar Front (Left) & Back (Right)!');
-    }
-
-    function reusePreviousSlotSource() {
-      const targetKey = appState.activeSlot;
-      const src = appState.slots.slot1;
-      const dst = appState.slots[targetKey];
-      if (!src.sourceImage) return;
-
-      dst.sourceImage = src.sourceImage;
-      dst.pdfDoc = src.pdfDoc;
-      dst.pdfTotalPages = src.pdfTotalPages;
-      dst.pdfPageNum = src.pdfPageNum;
-      dst.fileName = src.fileName;
-      dst.aspectPreset = src.aspectPreset;
-
-      initializeDefaultCropForSlot(targetKey);
-      dst.crop.y = Math.min(1 - dst.crop.h, dst.crop.y + 0.22);
-
-      updatePdfControlsUI();
-      updateSlotDots();
-      syncSlotControlsUI();
-      renderCropperCanvas();
-      renderA4Sheet();
-      showToast('Copied file here — drag the crop box over the second side');
-    }
-
-    // =========================================================================
-    // 4. SMART AUTO-DETECT CARD EDGES & CROPPER ENGINE
-    // =========================================================================
-    function smartAutoDetectCard() {
-      const slotKey = appState.activeSlot;
-      const s = appState.slots[slotKey];
-      if (!s.sourceImage) {
-        showToast('Upload a photo or PDF first', true);
-        return;
-      }
-
-      // Downsample to 240px wide grid to compute fast spatial gradient/variance
-      const sampleW = 240;
-      const scale = sampleW / s.sourceImage.width;
-      const sampleH = Math.max(40, Math.round(s.sourceImage.height * scale));
-      const tmp = document.createElement('canvas');
-      tmp.width = sampleW;
-      tmp.height = sampleH;
-      const ctx = tmp.getContext('2d');
-      ctx.drawImage(s.sourceImage, 0, 0, sampleW, sampleH);
-      const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
-
-      // Estimate background color from outer border pixels
-      let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
-      for (let x = 0; x < sampleW; x++) {
-        for (const y of [2, sampleH - 3]) {
-          const i = (y * sampleW + x) * 4;
-          bgR += data[i]; bgG += data[i + 1]; bgB += data[i + 2];
-          bgCount++;
-        }
-      }
-      bgR /= bgCount; bgG /= bgCount; bgB /= bgCount;
-
-      let minX = sampleW, minY = sampleH, maxX = 0, maxY = 0, hits = 0;
-      for (let y = 4; y < sampleH - 4; y++) {
-        for (let x = 4; x < sampleW - 4; x++) {
-          const i = (y * sampleW + x) * 4;
-          const diff = Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB);
-          // Also check local edge gradient
-          const iRight = i + 4;
-          const grad = Math.abs(data[i] - data[iRight]) + Math.abs(data[i + 1] - data[iRight + 1]);
-          if (diff > 65 || grad > 45) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-            hits++;
-          }
-        }
-      }
-
-      if (hits > (sampleW * sampleH * 0.04) && maxX > minX + 20 && maxY > minY + 20) {
-        const pad = 0.015;
-        const nx = Math.max(0, minX / sampleW - pad);
-        const ny = Math.max(0, minY / sampleH - pad);
-        const nw = Math.min(1 - nx, (maxX - minX) / sampleW + pad * 2);
-        const nh = Math.min(1 - ny, (maxY - minY) / sampleH + pad * 2);
-
-        s.cropMode = 'box';
-        s.crop = { x: nx, y: ny, w: nw, h: nh };
-        s.quad = [
-          { x: nx, y: ny },
-          { x: nx + nw, y: ny },
-          { x: nx + nw, y: ny + nh },
-          { x: nx, y: ny + nh }
-        ];
-        syncSlotControlsUI();
-        renderCropperCanvas();
-        renderA4Sheet();
-        showToast('✨ Snapped crop box to detected card edges!');
-      } else {
-        autoFitCardCrop();
-        showToast('Centered card crop — drag corners to fine-tune');
-      }
-    }
-
-    function setCropMode(mode) {
-      const s = appState.slots[appState.activeSlot];
-      s.cropMode = mode;
-      if (mode === 'quad') {
-        s.quad = [
-          { x: s.crop.x, y: s.crop.y },
-          { x: s.crop.x + s.crop.w, y: s.crop.y },
-          { x: s.crop.x + s.crop.w, y: s.crop.y + s.crop.h },
-          { x: s.crop.x, y: s.crop.y + s.crop.h }
-        ];
-        showToast('Drag the 4 green corner pins onto your card corners');
-      }
-      syncSlotControlsUI();
-      renderCropperCanvas();
-      renderA4Sheet();
-    }
-
-    function initializeDefaultCropForSlot(slotKey) {
-      const s = appState.slots[slotKey];
-      if (!s.sourceImage) return;
-      const imgAspect = s.sourceImage.width / s.sourceImage.height;
-      const targetRatio = ASPECT_RATIOS[s.aspectPreset];
-
-      if (!targetRatio) {
-        s.crop = { x: 0.04, y: 0.04, w: 0.92, h: 0.92 };
-      } else {
-        let normW = 0.78;
-        let normH = (normW * imgAspect) / targetRatio;
-        if (normH > 0.88) {
-          normH = 0.88;
-          normW = (normH * targetRatio) / imgAspect;
-        }
-        s.crop = {
-          x: (1 - normW) / 2,
-          y: (1 - normH) / 2,
-          w: normW,
-          h: normH
-        };
-      }
-      s.quad = [
-        { x: s.crop.x, y: s.crop.y },
-        { x: s.crop.x + s.crop.w, y: s.crop.y },
-        { x: s.crop.x + s.crop.w, y: s.crop.y + s.crop.h },
-        { x: s.crop.x, y: s.crop.y + s.crop.h }
-      ];
-    }
-
-    function setAspectRatio(preset) {
-      const slotKey = appState.activeSlot;
-      const s = appState.slots[slotKey];
-      s.aspectPreset = preset;
-      syncSlotControlsUI();
-      if (s.sourceImage && s.cropMode === 'box') {
-        initializeDefaultCropForSlot(slotKey);
-        renderCropperCanvas();
-      }
-      renderA4Sheet();
-    }
-
-    function selectFullPageCrop() {
-      const s = appState.slots[appState.activeSlot];
-      if (!s.sourceImage) return;
-      s.cropMode = 'box';
-      s.aspectPreset = 'free';
-      s.crop = { x: 0.01, y: 0.01, w: 0.98, h: 0.98 };
-      syncSlotControlsUI();
-      renderCropperCanvas();
-      renderA4Sheet();
-      showToast('Selected full page');
-    }
-
-    function autoPresetBottomAadhaar() {
-      const s = appState.slots[appState.activeSlot];
-      if (!s.sourceImage) return;
-      s.cropMode = 'box';
-      s.aspectPreset = 'aadhaar';
-      s.crop = { x: 0.06, y: 0.65, w: 0.88, h: 0.30 };
-      syncSlotControlsUI();
-      renderCropperCanvas();
-      renderA4Sheet();
-      showToast('Selected bottom e-Aadhaar cutout');
-    }
-
-    function resetCropBox() {
-      const slotKey = appState.activeSlot;
-      if (!appState.slots[slotKey].sourceImage) return;
-      initializeDefaultCropForSlot(slotKey);
-      renderCropperCanvas();
-      renderA4Sheet();
-    }
-
-    function autoFitCardCrop() {
-      const s = appState.slots[appState.activeSlot];
-      if (!s.sourceImage) return;
-      s.crop.x = (1 - s.crop.w) / 2;
-      s.crop.y = (1 - s.crop.h) / 2;
-      renderCropperCanvas();
-      renderA4Sheet();
-    }
-
-    function renderCropperCanvas() {
-      const container = document.getElementById('cropper-container');
-      const canvas = document.getElementById('cropper-canvas');
-      const emptyState = document.getElementById('cropper-empty-state');
-      const s = appState.slots[appState.activeSlot];
-
-      if (!s.sourceImage) {
-        canvas.classList.add('hidden');
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      canvas.classList.remove('hidden');
-
-      const rect = container.getBoundingClientRect();
-      const pad = 16;
-      const availW = Math.max(200, rect.width - pad * 2);
-      const availH = Math.max(200, rect.height - pad * 2);
-
-      const scale = Math.min(availW / s.sourceImage.width, availH / s.sourceImage.height);
-      const drawW = Math.round(s.sourceImage.width * scale);
-      const drawH = Math.round(s.sourceImage.height * scale);
-
-      canvas.width = drawW;
-      canvas.height = drawH;
-
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, drawW, drawH);
-      ctx.drawImage(s.sourceImage, 0, 0, drawW, drawH);
-
-      if (s.cropMode === 'quad') {
-        const pts = s.quad.map(p => ({ x: p.x * drawW, y: p.y * drawH }));
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-        ctx.beginPath();
-        ctx.rect(0, 0, drawW, drawH);
-        ctx.moveTo(pts[0].x, pts[0].y);
-        ctx.lineTo(pts[1].x, pts[1].y);
-        ctx.lineTo(pts[2].x, pts[2].y);
-        ctx.lineTo(pts[3].x, pts[3].y);
-        ctx.closePath();
-        ctx.fill('evenodd');
-
-        ctx.strokeStyle = '#10b981';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        ctx.lineTo(pts[1].x, pts[1].y);
-        ctx.lineTo(pts[2].x, pts[2].y);
-        ctx.lineTo(pts[3].x, pts[3].y);
-        ctx.closePath();
-        ctx.stroke();
-
-        const labels = ['1', '2', '3', '4'];
-        pts.forEach((pt, idx) => {
-          ctx.fillStyle = '#10b981';
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 11px JetBrains Mono, monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(labels[idx], pt.x, pt.y);
-        });
-      } else {
-        const cx = s.crop.x * drawW;
-        const cy = s.crop.y * drawH;
-        const cw = s.crop.w * drawW;
-        const ch = s.crop.h * drawH;
-
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-        ctx.beginPath();
-        ctx.rect(0, 0, drawW, drawH);
-        ctx.rect(cx, cy, cw, ch);
-        ctx.fill('evenodd');
-
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(cx, cy, cw, ch);
-
-        ctx.strokeStyle = '#4f46e5';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([5, 5]);
-        ctx.strokeRect(cx, cy, cw, ch);
-        ctx.setLineDash([]);
-
-        // Oversized touch-friendly corner & edge handles
+// ... existing code ... -->
+      // Oversized touch-friendly corner & edge handles with subtle halo rings
         const handles = getCropHandles(cx, cy, cw, ch);
-        ctx.fillStyle = '#4f46e5';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
+        const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+        const handleRadius = isTouchDevice ? 10 : 8;
+
         Object.values(handles).forEach(pt => {
+          if (isTouchDevice) {
+            ctx.fillStyle = 'rgba(79, 70, 229, 0.22)';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, handleRadius + 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#4f46e5';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, handleRadius, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         });
       }
+
+      // Live 2x Corner Magnifier Loupe when dragging on Touchscreens so fingers don't block edges
+      if (dragState.active && dragState.isTouch && dragState.mode !== 'move') {
+        drawTouchMagnifierLoupe(ctx, s.sourceImage, drawW, drawH, dragState.pointerX, dragState.pointerY);
+      }
+    }
+
+    function drawTouchMagnifierLoupe(ctx, srcImg, drawW, drawH, px, py) {
+      const loupeRadius = 46;
+      const zoom = 2.2;
+      // Place loupe on opposite side of finger so it stays completely visible
+      const loupeX = px < drawW / 2 ? drawW - loupeRadius - 14 : loupeRadius + 14;
+      const loupeY = loupeRadius + 14;
+
+      const srcX = (px / drawW) * srcImg.width;
+      const srcY = (py / drawH) * srcImg.height;
+      const sampleW = (loupeRadius * 2) / zoom * (srcImg.width / drawW);
+      const sampleH = (loupeRadius * 2) / zoom * (srcImg.height / drawH);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(loupeX, loupeY, loupeRadius, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(loupeX - loupeRadius, loupeY - loupeRadius, loupeRadius * 2, loupeRadius * 2);
+      ctx.drawImage(
+        srcImg,
+        srcX - sampleW / 2, srcY - sampleH / 2, sampleW, sampleH,
+        loupeX - loupeRadius, loupeY - loupeRadius, loupeRadius * 2, loupeRadius * 2
+      );
+
+      // Crosshair inside loupe
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(loupeX - 12, loupeY);
+      ctx.lineTo(loupeX + 12, loupeY);
+      ctx.moveTo(loupeX, loupeY - 12);
+      ctx.lineTo(loupeX, loupeY + 12);
+      ctx.stroke();
+      ctx.restore();
+
+      // Loupe outer ring
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(loupeX, loupeY, loupeRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(loupeX, loupeY, loupeRadius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function getCropHandles(cx, cy, cw, ch) {
-      return {
-        nw: { x: cx, y: cy },
-        n:  { x: cx + cw / 2, y: cy },
-        ne: { x: cx + cw, y: cy },
-        e:  { x: cx + cw, y: cy + ch / 2 },
-        se: { x: cx + cw, y: cy + ch },
-        s:  { x: cx + cw / 2, y: cy + ch },
-        sw: { x: cx, y: cy + ch },
-        w:  { x: cx, y: cy + ch / 2 }
-      };
-    }
-
-    const cropperCanvas = document.getElementById('cropper-canvas');
-
-    function getCanvasPointerPos(e) {
-      const rect = cropperCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    }
-
-    function hitTestCropHandle(px, py) {
-      const s = appState.slots[appState.activeSlot];
-      if (!s.sourceImage) return null;
-      const w = cropperCanvas.width;
-      const h = cropperCanvas.height;
-
-      if (s.cropMode === 'quad') {
-        for (let i = 0; i < 4; i++) {
-          const qx = s.quad[i].x * w;
-          const qy = s.quad[i].y * h;
-          if (Math.hypot(px - qx, py - qy) <= 22) return `quad-${i}`;
-        }
-        return null;
-      }
-
-      const cx = s.crop.x * w;
-      const cy = s.crop.y * h;
-      const cw = s.crop.w * w;
-      const ch = s.crop.h * h;
-
+// ... existing code ... -->
       const handles = getCropHandles(cx, cy, cw, ch);
       for (const [key, pt] of Object.entries(handles)) {
-        if (Math.hypot(px - pt.x, py - pt.y) <= 18) return key;
+        if (Math.hypot(px - pt.x, py - pt.y) <= 26) return key;
       }
       if (px >= cx && px <= cx + cw && py >= cy && py <= cy + ch) return 'move';
       return null;
@@ -1485,10 +877,14 @@
       e.preventDefault();
       dragState.active = true;
       dragState.mode = mode;
+      dragState.isTouch = Boolean(e.touches);
+      dragState.pointerX = pos.x;
+      dragState.pointerY = pos.y;
       dragState.startX = pos.x;
       dragState.startY = pos.y;
       dragState.startCrop = { ...s.crop };
       dragState.startQuad = s.quad.map(p => ({ ...p }));
+      renderCropperCanvas();
     }
 
     function onCropPointerMove(e) {
@@ -1497,530 +893,40 @@
       const pos = getCanvasPointerPos(e);
 
       if (!dragState.active) {
-        const hoverMode = hitTestCropHandle(pos.x, pos.y);
-        const cursorMap = {
-          nw: 'nwse-resize', se: 'nwse-resize',
-          ne: 'nesw-resize', sw: 'nesw-resize',
-          n: 'ns-resize', s: 'ns-resize',
-          e: 'ew-resize', w: 'ew-resize',
-          move: 'move',
-          'quad-0': 'grab', 'quad-1': 'grab', 'quad-2': 'grab', 'quad-3': 'grab'
-        };
-        cropperCanvas.style.cursor = cursorMap[hoverMode] || 'default';
-        return;
-      }
-
+// ... existing code ... -->
       e.preventDefault();
+      dragState.pointerX = pos.x;
+      dragState.pointerY = pos.y;
       const canvasW = cropperCanvas.width;
       const canvasH = cropperCanvas.height;
-
-      if (dragState.mode.startsWith('quad-')) {
-        const idx = parseInt(dragState.mode.split('-')[1], 10);
-        s.quad[idx] = {
-          x: Math.max(0, Math.min(1, pos.x / canvasW)),
-          y: Math.max(0, Math.min(1, pos.y / canvasH))
-        };
-        renderCropperCanvas();
-        renderA4Sheet();
-        return;
-      }
-
-      const dx = (pos.x - dragState.startX) / canvasW;
-      const dy = (pos.y - dragState.startY) / canvasH;
-      const sc = dragState.startCrop;
-      const minSize = 0.06;
-
-      if (dragState.mode === 'move') {
-        s.crop.x = Math.max(0, Math.min(1 - sc.w, sc.x + dx));
-        s.crop.y = Math.max(0, Math.min(1 - sc.h, sc.y + dy));
-      } else {
-        let nx = sc.x, ny = sc.y, nw = sc.w, nh = sc.h;
-        if (dragState.mode.includes('e')) nw = Math.max(minSize, Math.min(1 - sc.x, sc.w + dx));
-        if (dragState.mode.includes('s')) nh = Math.max(minSize, Math.min(1 - sc.y, sc.h + dy));
-        if (dragState.mode.includes('w')) {
-          const clampedDx = Math.max(-sc.x, Math.min(sc.w - minSize, dx));
-          nx = sc.x + clampedDx;
-          nw = sc.w - clampedDx;
-        }
-        if (dragState.mode.includes('n')) {
-          const clampedDy = Math.max(-sc.y, Math.min(sc.h - minSize, dy));
-          ny = sc.y + clampedDy;
-          nh = sc.h - clampedDy;
-        }
-
-        const targetRatio = ASPECT_RATIOS[s.aspectPreset];
-        if (targetRatio) {
-          const imgAspect = s.sourceImage.width / s.sourceImage.height;
-          if (dragState.mode === 'n' || dragState.mode === 's') {
-            nw = (nh * targetRatio) / imgAspect;
-            if (nx + nw > 1) {
-              nw = 1 - nx;
-              nh = (nw * imgAspect) / targetRatio;
-            }
-          } else {
-            nh = (nw * imgAspect) / targetRatio;
-            if (ny + nh > 1) {
-              nh = 1 - ny;
-              nw = (nh * targetRatio) / imgAspect;
-            }
-          }
-        }
-        s.crop = { x: nx, y: ny, w: nw, h: nh };
-      }
-
-      renderCropperCanvas();
-      renderA4Sheet();
-    }
-
+// ... existing code ... -->
     function onCropPointerUp() {
+      if (!dragState.active) return;
       dragState.active = false;
       dragState.mode = null;
+      dragState.isTouch = false;
+      renderCropperCanvas();
     }
 
     cropperCanvas.addEventListener('mousedown', onCropPointerDown);
-    window.addEventListener('mousemove', onCropPointerMove);
-    window.addEventListener('mouseup', onCropPointerUp);
-    cropperCanvas.addEventListener('touchstart', onCropPointerDown, { passive: false });
-    window.addEventListener('touchmove', onCropPointerMove, { passive: false });
-    window.addEventListener('touchend', onCropPointerUp);
-
-    function warpQuadToCanvas(srcCanvas, quadPts, outW, outH) {
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = outW;
-      outCanvas.height = outH;
-      const outCtx = outCanvas.getContext('2d');
-
-      const sw = srcCanvas.width;
-      const sh = srcCanvas.height;
-      const srcData = srcCanvas.getContext('2d').getImageData(0, 0, sw, sh).data;
-      const dstImg = outCtx.createImageData(outW, outH);
-      const dstData = dstImg.data;
-
-      const p0 = { x: quadPts[0].x * sw, y: quadPts[0].y * sh };
-      const p1 = { x: quadPts[1].x * sw, y: quadPts[1].y * sh };
-      const p2 = { x: quadPts[2].x * sw, y: quadPts[2].y * sh };
-      const p3 = { x: quadPts[3].x * sw, y: quadPts[3].y * sh };
-
-      const dx1 = p1.x - p2.x, dx2 = p3.x - p2.x, dx3 = p0.x - p1.x + p2.x - p3.x;
-      const dy1 = p1.y - p2.y, dy2 = p3.y - p2.y, dy3 = p0.y - p1.y + p2.y - p3.y;
-      const denom = dx1 * dy2 - dx2 * dy1;
-
-      let a, b, c, d, e, f, g, h;
-      if (Math.abs(denom) < 1e-6) {
-        a = p1.x - p0.x; b = p3.x - p0.x; c = p0.x;
-        d = p1.y - p0.y; e = p3.y - p0.y; f = p0.y;
-        g = 0; h = 0;
-      } else {
-        g = (dx3 * dy2 - dx2 * dy3) / denom;
-        h = (dx1 * dy3 - dx3 * dy1) / denom;
-        a = p1.x - p0.x + g * p1.x;
-        b = p3.x - p0.x + h * p3.x;
-        c = p0.x;
-        d = p1.y - p0.y + g * p1.y;
-        e = p3.y - p0.y + h * p3.y;
-        f = p0.y;
-      }
-
-      for (let y = 0; y < outH; y++) {
-        const v = y / outH;
-        for (let x = 0; x < outW; x++) {
-          const u = x / outW;
-          const wDen = g * u + h * v + 1;
-          const sx = (a * u + b * v + c) / wDen;
-          const sy = (d * u + e * v + f) / wDen;
-
-          const ix = Math.floor(sx);
-          const iy = Math.floor(sy);
-          const dstIdx = (y * outW + x) * 4;
-
-          if (ix >= 0 && ix < sw - 1 && iy >= 0 && iy < sh - 1) {
-            const fx = sx - ix;
-            const fy = sy - iy;
-            const w00 = (1 - fx) * (1 - fy);
-            const w10 = fx * (1 - fy);
-            const w01 = (1 - fx) * fy;
-            const w11 = fx * fy;
-
-            const idx00 = (iy * sw + ix) * 4;
-            const idx10 = idx00 + 4;
-            const idx01 = idx00 + sw * 4;
-            const idx11 = idx01 + 4;
-
-            dstData[dstIdx]     = srcData[idx00] * w00 + srcData[idx10] * w10 + srcData[idx01] * w01 + srcData[idx11] * w11;
-            dstData[dstIdx + 1] = srcData[idx00 + 1] * w00 + srcData[idx10 + 1] * w10 + srcData[idx01 + 1] * w01 + srcData[idx11 + 1] * w11;
-            dstData[dstIdx + 2] = srcData[idx00 + 2] * w00 + srcData[idx10 + 2] * w10 + srcData[idx01 + 2] * w01 + srcData[idx11 + 2] * w11;
-            dstData[dstIdx + 3] = 255;
-          } else {
-            dstData[dstIdx] = 255;
-            dstData[dstIdx + 1] = 255;
-            dstData[dstIdx + 2] = 255;
-            dstData[dstIdx + 3] = 255;
-          }
-        }
-      }
-
-      outCtx.putImageData(dstImg, 0, 0);
-      return outCanvas;
-    }
-
-    // =========================================================================
-    // 5. POLISH SETTINGS, CONTROLS SYNC & A4 SHEET RENDERING
-    // =========================================================================
-    function syncSlotControlsUI() {
-      const s = appState.slots[appState.activeSlot];
-
-      const boxBtn = document.getElementById('mode-box-btn');
-      const quadBtn = document.getElementById('mode-quad-btn');
-      if (s.cropMode === 'box') {
-        boxBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition';
-        quadBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-      } else {
-        quadBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition';
-        boxBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-      }
-
-      document.querySelectorAll('.ratio-btn').forEach(btn => {
-        const isSel = btn.dataset.ratio === s.aspectPreset;
-        btn.className = isSel
-          ? 'ratio-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs'
-          : 'ratio-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-      });
-
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        const isSel = btn.dataset.filter === s.filterPreset;
-        btn.className = isSel
-          ? 'filter-btn py-2 px-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs'
-          : 'filter-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-      });
-
-      document.getElementById('chk-auto-landscape').checked = s.autoLandscape;
-      document.getElementById('slider-whiten').value = s.whitenBg;
-      document.getElementById('val-whiten').textContent = `${s.whitenBg}%`;
-      document.getElementById('slider-straighten').value = s.straighten;
-      document.getElementById('val-straighten').textContent = `${s.straighten}°`;
-      document.getElementById('slider-contrast').value = s.contrast;
-      document.getElementById('val-contrast').textContent = `${s.contrast}%`;
-    }
-
-    function syncAdvancedSliders() {
-      document.getElementById('slider-left-width').value = appState.slots.slot1.printWidthMm;
-      document.getElementById('val-left-width').textContent = `${appState.slots.slot1.printWidthMm} mm`;
-      document.getElementById('slider-right-width').value = appState.slots.slot2.printWidthMm;
-      document.getElementById('val-right-width').textContent = `${appState.slots.slot2.printWidthMm} mm`;
-      document.getElementById('slider-card-gap').value = appState.sheet.gapMm;
-      document.getElementById('val-card-gap').textContent = `${appState.sheet.gapMm} mm`;
-    }
-
-    function rotateActiveSlot(deg) {
-      const s = appState.slots[appState.activeSlot];
-      s.rotate90 = (s.rotate90 + deg + 360) % 360;
-      renderA4Sheet();
-    }
-
-    function updateSlotSetting(key, val) {
-      const s = appState.slots[appState.activeSlot];
-      s[key] = val;
-      if (key === 'whitenBg') document.getElementById('val-whiten').textContent = `${val}%`;
-      if (key === 'straighten') document.getElementById('val-straighten').textContent = `${val}°`;
-      if (key === 'contrast') document.getElementById('val-contrast').textContent = `${val}%`;
-      renderA4Sheet();
-    }
-
-    function setFilterPreset(preset) {
-      const s = appState.slots[appState.activeSlot];
-      s.filterPreset = preset;
-      if (preset === 'original') {
-        s.brightness = 100; s.contrast = 100; s.whitenBg = 0;
-      } else if (preset === 'enhanced') {
-        s.brightness = 106; s.contrast = 120; s.whitenBg = 15;
-      } else if (preset === 'xerox-bw') {
-        s.brightness = 114; s.contrast = 150; s.whitenBg = 30;
-      } else if (preset === 'photo-bw') {
-        s.brightness = 118; s.contrast = 124; s.whitenBg = 15;
-      }
-      syncSlotControlsUI();
-      renderA4Sheet();
-    }
-
-    function updateSlotWidthMm(slotKey, widthMm) {
-      appState.slots[slotKey].printWidthMm = widthMm;
-      syncAdvancedSliders();
-      renderA4Sheet();
-    }
-
-    function updateSheetConfig(key, value) {
-      appState.sheet[key] = value;
-      syncAdvancedSliders();
-      renderA4Sheet();
-    }
-
-    function setVerticalAlign(align) {
-      appState.sheet.verticalAlign = align;
-      document.getElementById('btn-align-top').className = align === 'top'
-        ? 'px-2 py-0.5 rounded text-xs font-bold bg-white text-indigo-700 shadow-xs'
-        : 'px-2 py-0.5 rounded text-xs font-semibold text-slate-600';
-      document.getElementById('btn-align-center').className = align === 'center'
-        ? 'px-2 py-0.5 rounded text-xs font-bold bg-white text-indigo-700 shadow-xs'
-        : 'px-2 py-0.5 rounded text-xs font-semibold text-slate-600';
-      renderA4Sheet();
-    }
-
-    function updateStampConfig(key, val) {
-      appState.stamp[key] = val;
-      const inp = document.getElementById('input-stamp-text');
-      if (appState.stamp.enabled) {
-        inp.classList.remove('hidden');
-      } else {
-        inp.classList.add('hidden');
-      }
-      renderA4Sheet();
-    }
-
-    function swapLeftAndRightSlots() {
-      const tmp = appState.slots.slot1;
-      appState.slots.slot1 = appState.slots.slot2;
-      appState.slots.slot2 = tmp;
-      updateSlotDots();
-      syncAdvancedSliders();
-      switchActiveSlot(appState.activeSlot);
-      renderA4Sheet();
-      showToast('Swapped Left and Right sides');
-    }
-
-    function computeSlotPhysicalDimensionsMm(slotKey) {
-      const s = appState.slots[slotKey];
-      const wMm = s.printWidthMm;
-      let aspect = ASPECT_RATIOS[s.aspectPreset];
-
-      if (!aspect) {
-        if (s.sourceImage) {
-          const selW = Math.max(1, s.crop.w * s.sourceImage.width);
-          const selH = Math.max(1, s.crop.h * s.sourceImage.height);
-          const autoTurn = s.autoLandscape && appState.goal !== 'full-left-card-right' && (selH > selW * 1.15);
-          const effectiveRotate = (s.rotate90 + (autoTurn ? 90 : 0)) % 360;
-          const isQuarterTurn = (effectiveRotate % 180) !== 0;
-          aspect = isQuarterTurn ? (selH / selW) : (selW / selH);
-        } else {
-          aspect = 85.6 / 53.98;
-        }
-      }
-
-      return { wMm, hMm: wMm / aspect };
-    }
-
-    function applyAdaptiveBackgroundWhitening(canvas, whitenPct) {
-      if (!whitenPct || whitenPct <= 0) return;
-      const w = canvas.width;
-      const h = canvas.height;
-      const ctx = canvas.getContext('2d');
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-
-      const threshold = 255 - Math.round((whitenPct / 75) * 90);
-      const softBand = 24;
-
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        if (lum >= threshold) {
-          data[i] = 255; data[i + 1] = 255; data[i + 2] = 255;
-        } else if (lum >= threshold - softBand) {
-          const factor = (lum - (threshold - softBand)) / softBand;
-          data[i]     = Math.round(r + (255 - r) * factor);
-          data[i + 1] = Math.round(g + (255 - g) * factor);
-          data[i + 2] = Math.round(b + (255 - b) * factor);
-        }
-      }
-      ctx.putImageData(imgData, 0, 0);
-    }
-
-    function buildProcessedCardCanvas(slotKey, targetPxW, targetPxH, slotLabel) {
-      const s = appState.slots[slotKey];
-      const cardCanvas = document.createElement('canvas');
-      cardCanvas.width = targetPxW;
-      cardCanvas.height = targetPxH;
-      const ctx = cardCanvas.getContext('2d');
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, targetPxW, targetPxH);
-
-      if (!s.sourceImage) {
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(0, 0, targetPxW, targetPxH);
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = Math.max(2, targetPxW * 0.004);
-        ctx.setLineDash([12, 8]);
-        ctx.strokeRect(8, 8, targetPxW - 16, targetPxH - 16);
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = '#475569';
-        ctx.font = `700 ${Math.round(Math.min(targetPxW, targetPxH) * 0.09)}px Inter, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(slotLabel, targetPxW / 2, targetPxH * 0.44);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = `500 ${Math.round(Math.min(targetPxW, targetPxH) * 0.055)}px Inter, sans-serif`;
-        ctx.fillText('Upload & crop on left', targetPxW / 2, targetPxH * 0.56);
-        return cardCanvas;
-      }
-
-      let croppedSource = s.sourceImage;
-      let sx = s.crop.x * s.sourceImage.width;
-      let sy = s.crop.y * s.sourceImage.height;
-      let sw = Math.max(1, s.crop.w * s.sourceImage.width);
-      let sh = Math.max(1, s.crop.h * s.sourceImage.height);
-
-      if (s.cropMode === 'quad') {
-        croppedSource = warpQuadToCanvas(s.sourceImage, s.quad, targetPxW, targetPxH);
-        sx = 0; sy = 0; sw = targetPxW; sh = targetPxH;
-      }
-
-      const allowAutoTurn = s.autoLandscape && s.aspectPreset !== 'tall-aadhaar';
-      const autoTurn = allowAutoTurn && (sh > sw * 1.15);
-      const effectiveRotate = (s.rotate90 + (autoTurn ? 90 : 0)) % 360;
-
-      let filterParts = [`brightness(${s.brightness}%)`, `contrast(${s.contrast}%)`];
-      if (s.filterPreset === 'xerox-bw' || s.filterPreset === 'photo-bw') {
-        filterParts.push('grayscale(100%)');
-      } else if (s.filterPreset === 'enhanced') {
-        filterParts.push('saturate(115%)');
-      }
-      ctx.filter = filterParts.join(' ');
-
-      ctx.save();
-      ctx.translate(targetPxW / 2, targetPxH / 2);
-      ctx.rotate(((effectiveRotate + s.straighten) * Math.PI) / 180);
-
-      const isQuarterTurn = (effectiveRotate % 180) !== 0;
-      const drawW = isQuarterTurn ? targetPxH : targetPxW;
-      const drawH = isQuarterTurn ? targetPxW : targetPxH;
-      const tiltScale = 1 + Math.abs(Math.sin((s.straighten * Math.PI) / 180)) * 0.35;
-
-      ctx.drawImage(
-        croppedSource,
-        sx, sy, sw, sh,
-        (-drawW * tiltScale) / 2,
-        (-drawH * tiltScale) / 2,
-        drawW * tiltScale,
-        drawH * tiltScale
-      );
-      ctx.restore();
-      ctx.filter = 'none';
-
-      if (s.whitenBg > 0) {
-        applyAdaptiveBackgroundWhitening(cardCanvas, s.whitenBg);
-      }
-
-      return cardCanvas;
-    }
-
-    function generateA4SheetCanvas(sheetPxWidth = 2480) {
-      const A4_W_MM = 210;
-      const A4_H_MM = 297;
-      const pxPerMm = sheetPxWidth / A4_W_MM;
-      const sheetPxHeight = Math.round(A4_H_MM * pxPerMm);
-
-      const sheetCanvas = document.createElement('canvas');
-      sheetCanvas.width = sheetPxWidth;
-      sheetCanvas.height = sheetPxHeight;
-      const ctx = sheetCanvas.getContext('2d');
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, sheetPxWidth, sheetPxHeight);
-
-      const gap_px = Math.round(appState.sheet.gapMm * pxPerMm);
-      const topMargin_px = Math.round(appState.sheet.topMarginMm * pxPerMm);
-      let maxBottomY = topMargin_px;
-
-      function drawSlot(slotKey, x, y, w, h, label) {
-        const cardImg = buildProcessedCardCanvas(slotKey, w, h, label);
-        ctx.drawImage(cardImg, x, y, w, h);
-        maxBottomY = Math.max(maxBottomY, y + h);
-
-        if (appState.sheet.showBorder) {
-          ctx.save();
-          ctx.strokeStyle = '#94a3b8';
-          ctx.lineWidth = Math.max(1, Math.round(0.25 * pxPerMm));
-          ctx.strokeRect(x, y, w, h);
-          ctx.restore();
-        }
-      }
-
-      if (appState.sheet.layout === 'family-4') {
-        const rows = [
-          ['slot1', 'slot2', 'CARD 1 (LEFT)', 'CARD 2 (RIGHT)'],
-          ['slot3', 'slot4', 'CARD 3 (BOTTOM-L)', 'CARD 4 (BOTTOM-R)']
-        ];
-        let currentY = topMargin_px;
-        rows.forEach(([leftKey, rightKey, lblL, lblR]) => {
-          const dL = computeSlotPhysicalDimensionsMm(leftKey);
-          const dR = computeSlotPhysicalDimensionsMm(rightKey);
-          const wL = Math.round(dL.wMm * pxPerMm);
-          const hL = Math.round(dL.hMm * pxPerMm);
-          const wR = Math.round(dR.wMm * pxPerMm);
-          const hR = Math.round(dR.hMm * pxPerMm);
-          const startX = Math.round((sheetPxWidth - (wL + gap_px + wR)) / 2);
-
-          drawSlot(leftKey, startX, currentY, wL, hL, lblL);
-          drawSlot(rightKey, startX + wL + gap_px, currentY, wR, hR, lblR);
-          currentY += Math.max(hL, hR) + gap_px * 1.5;
-        });
-      } else {
-        const dL = computeSlotPhysicalDimensionsMm('slot1');
-        const dR = computeSlotPhysicalDimensionsMm('slot2');
-        const wL = Math.round(dL.wMm * pxPerMm);
-        const hL = Math.round(dL.hMm * pxPerMm);
-        const wR = Math.round(dR.wMm * pxPerMm);
-        const hR = Math.round(dR.hMm * pxPerMm);
-
-        const startX = Math.round((sheetPxWidth - (wL + gap_px + wR)) / 2);
-        const maxRowH = Math.max(hL, hR);
-
-        const leftY = appState.sheet.verticalAlign === 'center'
-          ? topMargin_px + Math.round((maxRowH - hL) / 2)
-          : topMargin_px;
-        const rightY = appState.sheet.verticalAlign === 'center'
-          ? topMargin_px + Math.round((maxRowH - hR) / 2)
-          : topMargin_px;
-
-        drawSlot('slot1', startX, leftY, wL, hL, '1. LEFT SIDE');
-        drawSlot('slot2', startX + wL + gap_px, rightY, wR, hR, '2. RIGHT SIDE');
-      }
-
-      if (appState.stamp.enabled) {
-        ctx.save();
-        const stampText = (appState.stamp.text || 'SELF ATTESTED').trim().toUpperCase();
-        const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-        const fullStamp = `${stampText}  |  Date: ${todayStr}`;
-        const stampY = Math.min(sheetPxHeight - Math.round(14 * pxPerMm), maxBottomY + Math.round(12 * pxPerMm));
-        const stampX = sheetPxWidth / 2;
-
-        ctx.font = `700 ${Math.round(3.4 * pxPerMm)}px JetBrains Mono, monospace`;
-        const textW = ctx.measureText(fullStamp).width;
-        const padX = Math.round(4 * pxPerMm);
-        const boxH = Math.round(8.5 * pxPerMm);
-
-        ctx.strokeStyle = '#1e3a8a';
-        ctx.lineWidth = Math.max(1.5, Math.round(0.45 * pxPerMm));
-        ctx.strokeRect(stampX - textW / 2 - padX, stampY - boxH / 2, textW + padX * 2, boxH);
-
-        ctx.fillStyle = '#1e3a8a';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(fullStamp, stampX, stampY);
-        ctx.restore();
-      }
-
-      return sheetCanvas;
-    }
-
+// ... existing code ... -->
     function renderA4Sheet() {
       const previewCanvas = document.getElementById('a4-preview-canvas');
       const rendered = generateA4SheetCanvas(900);
       previewCanvas.width = rendered.width;
       previewCanvas.height = rendered.height;
       previewCanvas.getContext('2d').drawImage(rendered, 0, 0);
+    }
+
+    function openA4ZoomModal() {
+      const highResCanvas = generateA4SheetCanvas(1800);
+      const zoomImg = document.getElementById('a4-zoom-img');
+      zoomImg.src = highResCanvas.toDataURL('image/png');
+      document.getElementById('a4-zoom-modal').classList.remove('hidden');
+    }
+
+    function closeA4ZoomModal() {
+      document.getElementById('a4-zoom-modal').classList.add('hidden');
     }
 
     // =========================================================================
