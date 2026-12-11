@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNjUyMDk1ODI1MjEzMzgyODY3MyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzFlMjFlYzIxYzViMGU4ODZfaWQtY2FyZC14ZXJveC1zdHVkaW8uaHRtbC01NTYifSwiZXhwIjoxNzk2OTc3NjM3LCJpYXQiOjE3OTY5NzQwMzcsImFsZyI6IlJTMjU2In0.SIcMMXW4-1XBXPpYqb38su93tn9G53IDsFTVs6cRfto0Qc0HGm7CFWj-Suw8xe-rCi2fmnszJPGXFcqI7xSuatx9kLCgoA4gQTj2VjK7URkoUq-_hr4zW755_IYiowR67MW0sK3xwzSwHO8heRLBVoUxzr6TbyvDCFcnGEBqNmJjr2ARZv8COtiGqUc7qdSqgKEAO5R-uqHZEghhnh9U_yFjP32xKRn9tSlBtABJqQX-yO8_v3-H2f8EpT7XMJ4YHgVkV9yMA1KoAiTKpULi6CFicBLvNSHaPoqSGbPYu_51YbB3dEhj4C_18jgPBh68ovo7XZiD1j7efyZcvKPsvQ","c_1e21ec21c5b0e886_id-card-xerox-studio.html-556")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.8-flash","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ID Card Xerox &amp; Crop Studio — Offline A4 Side-by-Side Maker</title>
+  <!-- Tailwind CSS for clean responsive styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <!-- PDF.js for client-side PDF rendering (can also be bundled inline via Save Offline App) -->
+  <script id="pdfjs-cdn-script" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-workspace: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --accent: #4f46e5;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-workspace);
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Offline CSS Fallbacks if Tailwind CDN is unreachable offline */
+    .offline-fallback-grid {
+      display: grid;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Interactive Cropper Canvas Container */
+    .cropper-stage {
+      position: relative;
+      background-image: 
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%), 
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), 
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%), 
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-color: #f8fafc;
+      user-select: none;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* A4 Sheet Visual Aspect Ratio (210mm x 297mm -> 1 : 1.4142) */
+    .a4-preview-wrapper {
+      aspect-ratio: 210 / 297;
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+      border: 1px solid #cbd5e1;
+      position: relative;
+    }
+
+    /* Dedicated Print Styles: Prints ONLY the exact A4 high-res canvas at 210mm x 297mm */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0 !important;
+      }
+      html, body {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #print-only-container,
+      #print-only-container * {
+        visibility: visible !important;
+      }
+      #print-only-container {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff !important;
+        z-index: 99999 !important;
+      }
+      #print-target-img {
+        width: 210mm !important;
+        height: 297mm !important;
+        object-fit: contain !important;
+        display: block !important;
+      }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.bottom-4{bottom:1rem}.right-4{right:1rem}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.mt-1{margin-top:0.25rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-14{height:3.5rem}.h-2{height:0.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-\[340px\]{height:340px}.h-full{height:100%}.max-h-full{max-height:100%}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-14{width:3.5rem}.w-2{width:0.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-full{width:100%}.max-w-\[1440px\]{max-width:1440px}.max-w-full{max-width:100%}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-crosshair{cursor:crosshair}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-100\/80{background-color:rgb(241 245 249 / 0.8)}.bg-slate-200\/80{background-color:rgb(226 232 240 / 0.8)}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pt-1{padding-top:0.25rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.opacity-80{opacity:0.8}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-indigo-600:hover{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:block{display:block}.sm\:h-\[420px\]{height:420px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Hidden Print Container (Used exclusively during window.print()) -->
+  <div id="print-only-container" class="hidden">
+    <img id="print-target-img" alt="A4 Xerox Sheet">
+  </div>
+
+  <!-- Toast / Status Notification Banner -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-3 transition-all">
+    <span id="toast-icon" class="text-emerald-400 font-bold">✓</span>
+    <span id="toast-message">Packaging offline HTML app...</span>
+  </div>
+
+  <!-- Top Utility Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Custom SVG ID Card Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            <circle cx="8.5" cy="10.5" r="2"></circle>
+            <path d="M5.5 16c.5-1.8 2-2.5 3-2.5s2.5.7 3 2.5"></path>
+            <line x1="14" y1="10" x2="18.5" y2="10"></line>
+            <line x1="14" y1="14" x2="18.5" y2="14"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">ID Card Xerox &amp; Crop Studio</h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              100% Offline &amp; Private — Zero Uploads
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">Crop PDF, JPG, JPEG &amp; PNG (PAN, Aadhaar, Voter ID, DL) &amp; arrange side-by-side on A4</p>
+        </div>
+      </div>
+
+      <!-- Quick Right Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="loadDemoCards()" class="px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition flex items-center gap-1.5" title="Load sample PAN/ID front &amp; back to test immediately">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+            <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Try Sample ID
+        </button>
+        <button onclick="downloadStandaloneHTML()" class="px-3 py-2 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition flex items-center gap-1.5" title="Save this tool as a local HTML file for permanent offline use">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          <span class="hidden md:inline">Save Offline App (.html)</span>
+          <span class="md:hidden">Save App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Split Grid -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT & CENTER COLUMN (7 cols on lg): Step 1 Cropper & Step 2 Xerox Enhancements -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- STEP 1: Document Upload & Precision Cropper Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Card Header + Front / Back Side Selector Tabs -->
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+            <h2 class="font-semibold text-slate-800 text-sm sm:text-base">Upload &amp; Crop Sides</h2>
+          </div>
+
+          <!-- Front / Back Tab Switcher -->
+          <div class="flex items-center bg-slate-200/80 p-1 rounded-xl">
+            <button id="tab-front" onclick="switchActiveSide('front')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white text-indigo-700 shadow-sm">
+              <span>Left Slot (Slot 1)</span>
+              <span id="badge-front" class="w-2 h-2 rounded-full bg-slate-300"></span>
+            </button>
+            <button id="tab-back" onclick="switchActiveSide('back')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+              <span>Right Slot (Slot 2)</span>
+              <span id="badge-back" class="w-2 h-2 rounded-full bg-slate-300"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload Bar & Multi-Page PDF Controls -->
+        <div class="p-4 sm:p-5 border-b border-slate-100 bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <!-- Primary File Input -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label for="file-input-active" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+                <span id="upload-btn-label">Upload Left Slot (PDF / JPG / PNG)</span>
+              </label>
+              <input id="file-input-active" type="file" accept=".pdf,image/jpeg,image/jpg,image/png,image/webp" class="hidden" onchange="handleFileUpload(event)">
+
+              <!-- Copy Left Source to Right Shortcut (super helpful for single-page e-Aadhaar or 2-page PDF) -->
+              <button id="btn-reuse-source" onclick="reuseOtherSideSource()" class="hidden px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium border border-slate-300 transition" title="Use the same uploaded file/PDF to crop this slot too">
+                Use Same File as Left
+              </button>
+            </div>
+
+            <!-- PDF Page Selector (visible only when a multi-page PDF is loaded on active side) -->
+            <div id="pdf-page-controls" class="hidden items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+              <span class="text-xs font-semibold text-amber-800">PDF Page:</span>
+              <button onclick="changePdfPage(-1)" class="w-7 h-7 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-100 flex items-center justify-center">‹</button>
+              <span id="pdf-page-indicator" class="text-xs font-mono-tech font-semibold text-amber-900 px-1">1 / 1</span>
+              <button onclick="changePdfPage(1)" class="w-7 h-7 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-100 flex items-center justify-center">›</button>
+            </div>
+          </div>
+
+          <!-- Per-Slot Document & Aspect Ratio Presets -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Slot Crop Ratio / Document Type:</span>
+              <span id="slot-physical-badge" class="text-[11px] font-mono-tech text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">Print Size: 86 × 54 mm</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="aspect-preset-group">
+              <button onclick="setAspectRatio('free')" data-ratio="free" class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">
+                Freeform (Any / Full Slip)
+              </button>
+              <button onclick="setAspectRatio('cr80')" data-ratio="cr80" class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white shadow-sm">
+                PAN / DL / Wallet Card (85.6×54mm)
+              </button>
+              <button onclick="setAspectRatio('aadhaar')" data-ratio="aadhaar" class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">
+                Aadhaar Cutout (85×55mm)
+              </button>
+              <button onclick="setAspectRatio('tall-aadhaar')" data-ratio="tall-aadhaar" class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">
+                Full Tall Aadhaar (1 : 2.1)
+              </button>
+              <button onclick="setAspectRatio('half-a4')" data-ratio="half-a4" class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">
+                Half-A4 Portrait (3 : 4)
+              </button>
+              <button onclick="setAspectRatio('square')" data-ratio="square" class="ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">
+                Square (1 : 1)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Visual Cropper Canvas Stage -->
+        <div class="p-4 sm:p-5">
+          <div id="cropper-container" class="cropper-stage w-full h-[340px] sm:h-[420px] rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center relative" ondragover="event.preventDefault(); this.classList.add('border-indigo-500', 'bg-indigo-50/30');" ondragleave="this.classList.remove('border-indigo-500', 'bg-indigo-50/30');" ondrop="handleDrop(event)">
+            
+            <!-- Empty Placeholder Prompt -->
+            <div id="cropper-empty-state" class="text-center p-6 max-w-sm pointer-events-none">
+              <div class="w-14 h-14 rounded-2xl bg-white shadow-sm border border-slate-200 mx-auto flex items-center justify-center text-indigo-600 mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </div>
+              <p class="text-sm font-semibold text-slate-800" id="empty-side-title">Drop Left Slot PDF, JPG, or PNG here</p>
+              <p class="text-xs text-slate-500 mt-1">Or click Upload above. Mix full-size Aadhaar letters with cropped PAN/ID cards easily.</p>
+            </div>
+
+            <!-- Interactive Crop Canvas -->
+            <canvas id="cropper-canvas" class="hidden max-w-full max-h-full block cursor-crosshair"></canvas>
+          </div>
+
+          <!-- Cropper Bottom Quick Crop Action Bar -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <div class="flex items-center gap-2">
+              <span id="crop-dimensions-readout" class="font-mono-tech bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200 text-slate-700">Selection: —</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="selectFullPageCrop()" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold border border-emerald-200 transition" title="Select entire uploaded page or full Aadhaar letter">
+                Select Full Page
+              </button>
+              <button onclick="autoPresetBottomAadhaar()" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold border border-amber-200 transition" title="Auto-crop bottom e-Aadhaar card strip">
+                Bottom e-Aadhaar Cutout
+              </button>
+              <button onclick="autoFitCardCrop()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium border border-indigo-200 transition">
+                Center Card Crop
+              </button>
+              <button onclick="resetCropBox()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Orientation & Xerox / Scan Enhancement Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+            <h2 class="font-semibold text-slate-800 text-sm sm:text-base">Straighten &amp; Xerox Scan Polish (<span id="step2-side-label" class="text-indigo-600">Left Slot</span>)</h2>
+          </div>
+          <button onclick="resetAdjustments()" class="text-xs font-medium text-slate-500 hover:text-indigo-600 underline">
+            Reset Adjustments
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Rotation & Fine Straighten -->
+          <div class="space-y-3">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Rotation &amp; Straighten</label>
+            <div class="flex items-center gap-2">
+              <button onclick="rotateSide(-90)" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 border border-slate-200 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+                </svg>
+                Rotate 90° L
+              </button>
+              <button onclick="rotateSide(90)" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 border border-slate-200 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M21 10H11a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6"></path>
+                </svg>
+                Rotate 90° R
+              </button>
+            </div>
+
+            <div class="pt-1">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600 font-medium">Fine Tilt Angle</span>
+                <span id="val-straighten" class="font-mono-tech font-semibold text-indigo-600">0°</span>
+              </div>
+              <input id="slider-straighten" type="range" min="-15" max="15" step="0.5" value="0" oninput="updateSideAdjustment('straighten', parseFloat(this.value))" class="w-full">
+            </div>
+          </div>
+
+          <!-- Xerox Filter Mode + Brightness/Contrast -->
+          <div class="space-y-3">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Xerox / Print Clarity Mode</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setFilterPreset('original')" data-filter="original" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm text-center">
+                Original Color
+              </button>
+              <button onclick="setFilterPreset('enhanced')" data-filter="enhanced" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 text-center">
+                Crisp Color
+              </button>
+              <button onclick="setFilterPreset('xerox-bw')" data-filter="xerox-bw" class="filter-btn py-2 px-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 text-center">
+                B&amp;W Xerox
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-600">Brightness</span>
+                  <span id="val-brightness" class="font-mono-tech text-slate-800">100%</span>
+                </div>
+                <input id="slider-brightness" type="range" min="60" max="150" step="2" value="100" oninput="updateSideAdjustment('brightness', parseInt(this.value))" class="w-full">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-600">Contrast</span>
+                  <span id="val-contrast" class="font-mono-tech text-slate-800">100%</span>
+                </div>
+                <input id="slider-contrast" type="range" min="60" max="180" step="2" value="100" oninput="updateSideAdjustment('contrast', parseInt(this.value))" class="w-full">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN (5 cols on lg): Step 3 Live A4 Xerox Sheet & Print/Download -->
+    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+          <h2 class="font-semibold text-slate-800 text-sm sm:text-base">A4 Xerox Sheet Layout</h2>
+        </div>
+        <span class="text-xs font-mono-tech text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">210 × 297 mm</span>
+      </div>
+
+      <!-- Layout Controls -->
+      <div class="p-4 sm:p-5 border-b border-slate-100 space-y-4">
+        <!-- Arrangement Presets Selector -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Xerox Layout Preset</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button onclick="setSheetLayout('side-by-side')" data-layout="side-by-side" class="layout-btn px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm text-left flex items-center justify-between">
+              <span>Card + Card (Side-by-Side)</span>
+              <span class="font-mono-tech text-[10px] opacity-80">[86] [86]</span>
+            </button>
+            <button onclick="setSheetLayout('tall-left-card-right')" data-layout="tall-left-card-right" class="layout-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 text-left flex items-center justify-between">
+              <span>Full Aadhaar (L) + Card (R)</span>
+              <span class="font-mono-tech text-[10px] opacity-80">[Tall] [Card]</span>
+            </button>
+            <button onclick="setSheetLayout('two-tall')" data-layout="two-tall" class="layout-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 text-left flex items-center justify-between">
+              <span>Two Full / Tall Docs (L &amp; R)</span>
+              <span class="font-mono-tech text-[10px] opacity-80">[Tall] [Tall]</span>
+            </button>
+            <button onclick="setSheetLayout('stacked')" data-layout="stacked" class="layout-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 text-left flex items-center justify-between">
+              <span>Front + Back (Top &amp; Bottom)</span>
+              <span class="font-mono-tech text-[10px] opacity-80">[L] / [R]</span>
+            </button>
+            <button onclick="setSheetLayout('two-copies')" data-layout="two-copies" class="layout-btn sm:col-span-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 text-left flex items-center justify-between">
+              <span>2 Sets Side-by-Side (4 Cards on 1 A4)</span>
+              <span class="font-mono-tech text-[10px] opacity-80">×2 Pairs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Independent Left & Right Slot Width Controls (mm) -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">Independent Print Widths (mm)</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-indigo-700">
+              <input id="chk-link-sizes" type="checkbox" checked="" onchange="toggleLinkSizes(this.checked)" class="w-3.5 h-3.5 rounded text-indigo-600 border-slate-300">
+              <span>Link Left &amp; Right Widths</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600 font-medium">Left Width</span>
+                <span id="val-left-width" class="font-mono-tech font-semibold text-indigo-600">86 mm</span>
+              </div>
+              <input id="slider-left-width" type="range" min="50" max="135" step="1" value="86" oninput="updateSlotWidthMm('front', parseInt(this.value))" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600 font-medium">Right Width</span>
+                <span id="val-right-width" class="font-mono-tech font-semibold text-indigo-600">86 mm</span>
+              </div>
+              <input id="slider-right-width" type="range" min="50" max="135" step="1" value="86" oninput="updateSlotWidthMm('back', parseInt(this.value))" class="w-full">
+            </div>
+          </div>
+        </div>
+
+        <!-- Spacing, Top Margin & Vertical Alignment Controls -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-600 font-medium">Horizontal Gap</span>
+              <span id="val-card-gap" class="font-mono-tech font-semibold text-indigo-600">10 mm</span>
+            </div>
+            <input id="slider-card-gap" type="range" min="2" max="26" step="1" value="10" oninput="updateSheetConfig('gapMm', parseInt(this.value))" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-600 font-medium">Top Margin (Y)</span>
+              <span id="val-top-margin" class="font-mono-tech font-semibold text-indigo-600">16 mm</span>
+            </div>
+            <input id="slider-top-margin" type="range" min="5" max="90" step="1" value="16" oninput="updateSheetConfig('topMarginMm', parseInt(this.value))" class="w-full">
+          </div>
+        </div>
+
+        <!-- Vertical Alignment (Crucial for Mixed Tall Left + Small Card Right) & Cut Guides -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg border border-slate-200">
+            <span class="text-[11px] font-semibold text-slate-500 px-1.5">Align:</span>
+            <button id="btn-align-top" onclick="setVerticalAlign('top')" class="px-2 py-1 rounded text-xs font-semibold bg-white text-indigo-700 shadow-sm">
+              Top
+            </button>
+            <button id="btn-align-center" onclick="setVerticalAlign('center')" class="px-2 py-1 rounded text-xs font-semibold text-slate-600 hover:text-slate-900">
+              Center
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700">
+              <input id="chk-cut-border" type="checkbox" checked="" onchange="updateSheetConfig('showBorder', this.checked)" class="w-3.5 h-3.5 rounded text-indigo-600 border-slate-300">
+              <span>Border</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700">
+              <input id="chk-dashed-guide" type="checkbox" onchange="updateSheetConfig('dashedBorder', this.checked)" class="w-3.5 h-3.5 rounded text-indigo-600 border-slate-300">
+              <span>Dashed</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700">
+              <input id="chk-slot-labels" type="checkbox" onchange="updateSheetConfig('showLabels', this.checked)" class="w-3.5 h-3.5 rounded text-indigo-600 border-slate-300">
+              <span>Labels</span>
+            </label>
+          </div>
+
+          <button onclick="swapFrontAndBack()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 border border-slate-200 transition" title="Swap Left and Right slots">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+            </svg>
+            Swap L ↔ R
+          </button>
+        </div>
+      </div>
+
+      <!-- Live A4 Paper Visual Preview -->
+      <div class="p-4 sm:p-6 bg-slate-100/80 flex flex-col items-center justify-center">
+        <div class="a4-preview-wrapper rounded-sm overflow-hidden flex items-center justify-center">
+          <canvas id="a4-preview-canvas" class="w-full h-full block" width="900" height="1273"></canvas>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2.5 text-center">
+          Exact A4 (210mm × 297mm) scale preview • Ready for standard laser/inkjet printer
+        </p>
+      </div>
+
+      <!-- Export & Print Action Buttons -->
+      <div class="p-4 sm:p-5 bg-white border-t border-slate-200 space-y-2.5">
+        <button onclick="printA4Sheet()" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          Print A4 Xerox Sheet Now (100% Scale)
+        </button>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="downloadA4PDF()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            Save A4 PDF
+          </button>
+          <button onclick="downloadA4Image('png')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300 flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            Save PNG
+          </button>
+          <button onclick="downloadA4Image('jpeg')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300 flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            Save JPG
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Application Logic (100% Client-Side, Offline-Resilient) -->
+  <script>
+    // Configure PDF.js worker if library loaded online/cached
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // =========================================================================
+    // 1. STATE MANAGEMENT
+    // =========================================================================
+    const ASPECT_RATIOS = {
+      free: null,                 // Freeform crop (any height / full Aadhaar slip)
+      cr80: 85.6 / 53.98,         // Standard ISO ID-1 (PAN Card, Driving License, PVC Aadhaar)
+      aadhaar: 85.0 / 55.0,       // Standard Aadhaar paper cutout ratio
+      'tall-aadhaar': 1 / 2.1,    // Full-length tall Aadhaar letter strip (e.g., 92mm x 193mm)
+      'half-a4': 3 / 4,           // Half-A4 portrait letter / certificate
+      square: 1.0                 // 1:1 square
+    };
+
+    function createDefaultSideState(defaultWidthMm = 86) {
+      return {
+        sourceImage: null,       // HTMLImageElement or HTMLCanvasElement of current page
+        pdfDoc: null,            // PDFDocumentProxy if loaded from PDF
+        pdfPageNum: 1,
+        pdfTotalPages: 1,
+        fileName: '',
+        // Normalized crop box [0..1] relative to sourceImage dimensions
+        crop: { x: 0.1, y: 0.15, w: 0.8, h: 0.55 },
+        aspectPreset: 'cr80',
+        printWidthMm: defaultWidthMm, // Independent physical print width in mm
+        // Orientation & Xerox enhancements
+        rotate90: 0,             // 0, 90, 180, 270
+        straighten: 0,           // -15 to +15 degrees
+        filterPreset: 'original',// 'original' | 'enhanced' | 'xerox-bw'
+        brightness: 100,         // percentage
+        contrast: 100            // percentage
+      };
+    }
+
+    const appState = {
+      activeSide: 'front', // 'front' (Left Slot 1) or 'back' (Right Slot 2)
+      front: createDefaultSideState(86),
+      back: createDefaultSideState(86),
+      sheet: {
+        layout: 'side-by-side', // 'side-by-side' | 'tall-left-card-right' | 'two-tall' | 'stacked' | 'two-copies'
+        linkSizes: true,
+        gapMm: 10,              // Gap between left & right items
+        topMarginMm: 16,        // Top margin on A4 (mm)
+        verticalAlign: 'top',   // 'top' | 'center' (for mixed tall + short items)
+        showBorder: true,
+        dashedBorder: false,
+        showLabels: false
+      }
+    };
+
+    // Interactive Cropper Drag State
+    const dragState = {
+      active: false,
+      mode: null, // 'move', 'nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w'
+      startX: 0,
+      startY: 0,
+      startCrop: null,
+      drawRect: { x: 0, y: 0, w: 0, h: 0 } // Canvas coordinates where image is rendered
+    };
+
+    // =========================================================================
+    // 2. UI NOTIFICATIONS & TAB SWITCHING
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      const msg = document.getElementById('toast-message');
+      icon.textContent = isError ? '⚠' : '✓';
+      icon.className = isError ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold';
+      msg.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
+    function switchActiveSide(side) {
+      appState.activeSide = side;
+      const sideObj = appState[side];
+      const otherSide = side === 'front' ? 'back' : 'front';
+
+      // Update Tab Buttons
+      const tabFront = document.getElementById('tab-front');
+      const tabBack = document.getElementById('tab-back');
+      if (side === 'front') {
+        tabFront.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white text-indigo-700 shadow-sm';
+        tabBack.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900';
+      } else {
+        tabBack.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white text-indigo-700 shadow-sm';
+        tabFront.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900';
+      }
+
+      // Update Labels
+      const sideTitle = side === 'front' ? 'Left Slot' : 'Right Slot';
+      document.getElementById('upload-btn-label').textContent = `Upload ${sideTitle} (PDF / JPG / PNG)`;
+      document.getElementById('empty-side-title').textContent = `Drop ${sideTitle} PDF, JPG, or PNG here`;
+      document.getElementById('step2-side-label').textContent = sideTitle;
+
+      // Show "Use Same File as Other Side" button if other side has a loaded source
+      const btnReuse = document.getElementById('btn-reuse-source');
+      if (appState[otherSide].sourceImage) {
+        btnReuse.classList.remove('hidden');
+        btnReuse.textContent = `Use ${otherSide === 'front' ? 'Left' : 'Right'}'s File Here`;
+      } else {
+        btnReuse.classList.add('hidden');
+      }
+
+      // Update PDF page controls visibility
+      updatePdfControlsUI();
+
+      // Sync Step 1 Aspect Ratio buttons & Step 2 Sliders with active side
+      syncControlsWithSideState();
+
+      // Re-render cropper canvas
+      renderCropperCanvas();
+    }
+
+    function updateStatusBadges() {
+      document.getElementById('badge-front').className = appState.front.sourceImage
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-slate-300';
+      document.getElementById('badge-back').className = appState.back.sourceImage
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-slate-300';
+    }
+
+    function syncControlsWithSideState() {
+      const s = appState[appState.activeSide];
+
+      // Aspect Ratio buttons
+      document.querySelectorAll('.ratio-btn').forEach(btn => {
+        const isSelected = btn.dataset.ratio === s.aspectPreset;
+        btn.className = isSelected
+          ? 'ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white shadow-sm'
+          : 'ratio-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+
+      // Filter buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isSelected = btn.dataset.filter === s.filterPreset;
+        btn.className = isSelected
+          ? 'filter-btn py-2 px-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm text-center'
+          : 'filter-btn py-2 px-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 text-center';
+      });
+
+      // Sliders
+      document.getElementById('slider-straighten').value = s.straighten;
+      document.getElementById('val-straighten').textContent = `${s.straighten}°`;
+
+      document.getElementById('slider-brightness').value = s.brightness;
+      document.getElementById('val-brightness').textContent = `${s.brightness}%`;
+
+      document.getElementById('slider-contrast').value = s.contrast;
+      document.getElementById('val-contrast').textContent = `${s.contrast}%`;
+
+      updateSlotPhysicalBadge();
+    }
+
+    function computeSlotPhysicalDimensionsMm(sideKey) {
+      const s = appState[sideKey];
+      const wMm = s.printWidthMm;
+      const presetRatio = ASPECT_RATIOS[s.aspectPreset];
+      let aspect = presetRatio;
+
+      // If Freeform or no fixed preset ratio, derive exact physical aspect from cropped selection
+      if (!aspect) {
+        if (s.sourceImage) {
+          const selW = Math.max(1, s.crop.w * s.sourceImage.width);
+          const selH = Math.max(1, s.crop.h * s.sourceImage.height);
+          const isQuarterTurn = (s.rotate90 % 180) !== 0;
+          aspect = isQuarterTurn ? (selH / selW) : (selW / selH);
+        } else {
+          aspect = 85.6 / 53.98;
+        }
+      }
+
+      const hMm = wMm / aspect;
+      return { wMm, hMm };
+    }
+
+    function updateSlotPhysicalBadge() {
+      const dims = computeSlotPhysicalDimensionsMm(appState.activeSide);
+      const badge = document.getElementById('slot-physical-badge');
+      if (badge) {
+        badge.textContent = `Print Size: ${Math.round(dims.wMm)} × ${Math.round(dims.hMm)} mm`;
+      }
+    }
+
+    function handleFileUpload(e) {
+      if (e.target.files && e.target.files[0]) {
+        processUploadedFile(e.target.files[0]);
+        e.target.value = ''; // Allow re-selecting same file
+      }
+    }
+
+    async function processUploadedFile(file) {
+      const side = appState.activeSide;
+      const sideState = appState[side];
+      const fileType = file.type.toLowerCase();
+      const fileName = file.name.toLowerCase();
+
+      try {
+        if (fileType === 'application/pdf' || fileName.endsWith('.pdf')) {
+          if (typeof pdfjsLib === 'undefined') {
+            showToast('PDF engine not cached offline yet. Please upload JPG/PNG or connect once to cache PDF.js.', true);
+            return;
+          }
+          showToast('Rendering PDF page locally at high resolution...');
+          const arrayBuffer = await file.arrayBuffer();
+          const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          sideState.pdfDoc = pdfDoc;
+          sideState.pdfTotalPages = pdfDoc.numPages;
+          sideState.pdfPageNum = 1;
+          sideState.fileName = file.name;
+          await renderPdfPageToSide(side, 1);
+          showToast(`Loaded PDF (${pdfDoc.numPages} page${pdfDoc.numPages > 1 ? 's' : ''}) locally`);
+        } else if (fileType.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(fileName)) {
+          const dataUrl = await readFileAsDataURL(file);
+          const img = await loadImageElement(dataUrl);
+          sideState.pdfDoc = null;
+          sideState.pdfTotalPages = 1;
+          sideState.pdfPageNum = 1;
+          sideState.fileName = file.name;
+          sideState.sourceImage = img;
+          initializeDefaultCropForSide(side);
+          updatePdfControlsUI();
+          updateStatusBadges();
+          renderCropperCanvas();
+          renderA4Sheet();
+          showToast(`Loaded ${file.name} locally`);
+        } else {
+          showToast('Unsupported format. Please choose PDF, JPG, JPEG, or PNG.', true);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Could not read file. If PDF is password-protected, unlock it first.', true);
+      }
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function renderPdfPageToSide(side, pageNum) {
+      const sideState = appState[side];
+      if (!sideState.pdfDoc) return;
+      const page = await sideState.pdfDoc.getPage(pageNum);
+      // Render at 3.0x scale (~216-300 DPI) for crisp ID card text & QR codes
+      const viewport = page.getViewport({ scale: 3.0 });
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = viewport.width;
+      offCanvas.height = viewport.height;
+      const ctx = offCanvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      sideState.sourceImage = offCanvas;
+      sideState.pdfPageNum = pageNum;
+      initializeDefaultCropForSide(side);
+      updatePdfControlsUI();
+      updateStatusBadges();
+      renderCropperCanvas();
+      renderA4Sheet();
+    }
+
+    function updatePdfControlsUI() {
+      const sideState = appState[appState.activeSide];
+      const box = document.getElementById('pdf-page-controls');
+      if (sideState.pdfDoc && sideState.pdfTotalPages > 1) {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        document.getElementById('pdf-page-indicator').textContent = `${sideState.pdfPageNum} / ${sideState.pdfTotalPages}`;
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    async function changePdfPage(delta) {
+      const side = appState.activeSide;
+      const sideState = appState[side];
+      if (!sideState.pdfDoc) return;
+      const next = sideState.pdfPageNum + delta;
+      if (next >= 1 && next <= sideState.pdfTotalPages) {
+        await renderPdfPageToSide(side, next);
+      }
+    }
+
+    // Reuse source document/PDF from Front to Back (e.g., E-Aadhaar PDF where Front & Back are on same page or page 2)
+    async function reuseOtherSideSource() {
+      const targetSide = appState.activeSide;
+      const sourceSide = targetSide === 'front' ? 'back' : 'front';
+      const src = appState[sourceSide];
+      const dst = appState[targetSide];
+      if (!src.sourceImage) return;
+
+      dst.sourceImage = src.sourceImage;
+      dst.pdfDoc = src.pdfDoc;
+      dst.pdfTotalPages = src.pdfTotalPages;
+      dst.pdfPageNum = src.pdfPageNum;
+      dst.fileName = src.fileName;
+      dst.aspectPreset = src.aspectPreset;
+
+      // Offset default crop slightly downward if same image so user can easily grab the back half
+      initializeDefaultCropForSide(targetSide);
+      if (!dst.pdfDoc || dst.pdfTotalPages === 1) {
+        dst.crop.y = Math.min(1 - dst.crop.h, dst.crop.y + 0.22);
+      }
+
+      updatePdfControlsUI();
+      updateStatusBadges();
+      syncControlsWithSideState();
+      renderCropperCanvas();
+      renderA4Sheet();
+      showToast(`Copied source to ${targetSide === 'front' ? 'Left Slot' : 'Right Slot'} — adjust crop box now`);
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE PRECISION CROPPER
+    // =========================================================================
+    function initializeDefaultCropForSide(side) {
+      const s = appState[side];
+      if (!s.sourceImage) return;
+      const imgW = s.sourceImage.width;
+      const imgH = s.sourceImage.height;
+      const imgAspect = imgW / imgH;
+      const targetRatio = ASPECT_RATIOS[s.aspectPreset];
+
+      if (!targetRatio) {
+        s.crop = { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
+        updateSlotPhysicalBadge();
+        return;
+      }
+
+      // Compute normalized w & h that match target physical aspect ratio
+      let normW = 0.78;
+      let normH = (normW * imgAspect) / targetRatio;
+      if (normH > 0.88) {
+        normH = 0.88;
+        normW = (normH * targetRatio) / imgAspect;
+      }
+      s.crop = {
+        x: (1 - normW) / 2,
+        y: (1 - normH) / 2,
+        w: normW,
+        h: normH
+      };
+      updateSlotPhysicalBadge();
+    }
+
+    function setAspectRatio(preset) {
+      const side = appState.activeSide;
+      const s = appState[side];
+      s.aspectPreset = preset;
+      syncControlsWithSideState();
+      if (s.sourceImage) {
+        initializeDefaultCropForSide(side);
+        renderCropperCanvas();
+        renderA4Sheet();
+      }
+    }
+
+    function selectFullPageCrop() {
+      const side = appState.activeSide;
+      const s = appState[side];
+      if (!s.sourceImage) return;
+      s.aspectPreset = 'free';
+      s.crop = { x: 0.01, y: 0.01, w: 0.98, h: 0.98 };
+      syncControlsWithSideState();
+      renderCropperCanvas();
+      renderA4Sheet();
+      showToast('Selected full page / entire document');
+    }
+
+    function autoPresetBottomAadhaar() {
+      const side = appState.activeSide;
+      const s = appState[side];
+      if (!s.sourceImage) return;
+      s.aspectPreset = 'aadhaar';
+      // Standard UIDAI e-Aadhaar PDF places the Front+Back cutout in the bottom 32% of the A4 page
+      s.crop = { x: 0.06, y: 0.65, w: 0.88, h: 0.30 };
+      syncControlsWithSideState();
+      renderCropperCanvas();
+      renderA4Sheet();
+      showToast('Applied bottom e-Aadhaar cutout crop');
+    }
+
+    function resetCropBox() {
+      const side = appState.activeSide;
+      if (!appState[side].sourceImage) return;
+      initializeDefaultCropForSide(side);
+      renderCropperCanvas();
+      renderA4Sheet();
+    }
+
+    function autoFitCardCrop() {
+      const side = appState.activeSide;
+      const s = appState[side];
+      if (!s.sourceImage) return;
+      s.crop.x = (1 - s.crop.w) / 2;
+      s.crop.y = (1 - s.crop.h) / 2;
+      renderCropperCanvas();
+      renderA4Sheet();
+    }
+
+    function renderCropperCanvas() {
+      const container = document.getElementById('cropper-container');
+      const canvas = document.getElementById('cropper-canvas');
+      const emptyState = document.getElementById('cropper-empty-state');
+      const s = appState[appState.activeSide];
+
+      if (!s.sourceImage) {
+        canvas.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        document.getElementById('crop-dimensions-readout').textContent = 'Selection: —';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      canvas.classList.remove('hidden');
+
+      const rect = container.getBoundingClientRect();
+      const pad = 16;
+      const availW = Math.max(200, rect.width - pad * 2);
+      const availH = Math.max(200, rect.height - pad * 2);
+
+      const imgW = s.sourceImage.width;
+      const imgH = s.sourceImage.height;
+      const scale = Math.min(availW / imgW, availH / imgH);
+
+      const drawW = Math.round(imgW * scale);
+      const drawH = Math.round(imgH * scale);
+
+      canvas.width = drawW;
+      canvas.height = drawH;
+      dragState.drawRect = { x: 0, y: 0, w: drawW, h: drawH };
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, drawW, drawH);
+
+      // 1. Draw full source image
+      ctx.drawImage(s.sourceImage, 0, 0, drawW, drawH);
+
+      // 2. Darken outside crop region
+      const cx = s.crop.x * drawW;
+      const cy = s.crop.y * drawH;
+      const cw = s.crop.w * drawW;
+      const ch = s.crop.h * drawH;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.beginPath();
+      ctx.rect(0, 0, drawW, drawH);
+      ctx.rect(cx, cy, cw, ch);
+      ctx.fill('evenodd');
+
+      // 3. Draw crisp white/indigo crop border
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx, cy, cw, ch);
+
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(cx, cy, cw, ch);
+      ctx.setLineDash([]);
+
+      // 4. Rule-of-thirds alignment grid inside crop box
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + cw / 3, cy);
+      ctx.lineTo(cx + cw / 3, cy + ch);
+      ctx.moveTo(cx + (2 * cw) / 3, cy);
+      ctx.lineTo(cx + (2 * cw) / 3, cy + ch);
+      ctx.moveTo(cx, cy + ch / 3);
+      ctx.lineTo(cx + cw, cy + ch / 3);
+      ctx.moveTo(cx, cy + (2 * ch) / 3);
+      ctx.lineTo(cx + cw, cy + (2 * ch) / 3);
+      ctx.stroke();
+
+      // 5. Corner & Midpoint Drag Handles
+      const handles = getCropHandles(cx, cy, cw, ch);
+      ctx.fillStyle = '#4f46e5';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      Object.values(handles).forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Update pixel dimension readout
+      const selPxW = Math.round(s.crop.w * imgW);
+      const selPxH = Math.round(s.crop.h * imgH);
+      document.getElementById('crop-dimensions-readout').textContent = `Selection: ${selPxW} × ${selPxH} px`;
+      updateSlotPhysicalBadge();
+    }
+
+    function getCropHandles(cx, cy, cw, ch) {
+      return {
+        nw: { x: cx, y: cy },
+        n:  { x: cx + cw / 2, y: cy },
+        ne: { x: cx + cw, y: cy },
+        e:  { x: cx + cw, y: cy + ch / 2 },
+        se: { x: cx + cw, y: cy + ch },
+        s:  { x: cx + cw / 2, y: cy + ch },
+        sw: { x: cx, y: cy + ch },
+        w:  { x: cx, y: cy + ch / 2 }
+      };
+    }
+
+    // Mouse & Touch Pointer Listeners for Cropper Canvas
+    const cropperCanvas = document.getElementById('cropper-canvas');
+
+    function getCanvasPointerPos(e) {
+      const rect = cropperCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function hitTestCropHandle(px, py) {
+      const s = appState[appState.activeSide];
+      if (!s.sourceImage) return null;
+      const w = cropperCanvas.width;
+      const h = cropperCanvas.height;
+      const cx = s.crop.x * w;
+      const cy = s.crop.y * h;
+      const cw = s.crop.w * w;
+      const ch = s.crop.h * h;
+
+      const handles = getCropHandles(cx, cy, cw, ch);
+      const hitRadius = 16; // Generous touch target
+      for (const [key, pt] of Object.entries(handles)) {
+        if (Math.hypot(px - pt.x, py - pt.y) <= hitRadius) {
+          return key;
+        }
+      }
+      if (px >= cx && px <= cx + cw && py >= cy && py <= cy + ch) {
+        return 'move';
+      }
+      return null;
+    }
+
+    function onCropPointerDown(e) {
+      const s = appState[appState.activeSide];
+      if (!s.sourceImage) return;
+      const pos = getCanvasPointerPos(e);
+      const mode = hitTestCropHandle(pos.x, pos.y);
+      if (!mode) return;
+      e.preventDefault();
+      dragState.active = true;
+      dragState.mode = mode;
+      dragState.startX = pos.x;
+      dragState.startY = pos.y;
+      dragState.startCrop = { ...s.crop };
+    }
+
+    function onCropPointerMove(e) {
+      const s = appState[appState.activeSide];
+      if (!s.sourceImage) return;
+      const pos = getCanvasPointerPos(e);
+
+      // Update cursor when hovering
+      if (!dragState.active) {
+        const hoverMode = hitTestCropHandle(pos.x, pos.y);
+        const cursorMap = {
+          nw: 'nwse-resize', se: 'nwse-resize',
+          ne: 'nesw-resize', sw: 'nesw-resize',
+          n: 'ns-resize', s: 'ns-resize',
+          e: 'ew-resize', w: 'ew-resize',
+          move: 'move'
+        };
+        cropperCanvas.style.cursor = cursorMap[hoverMode] || 'default';
+        return;
+      }
+
+      e.preventDefault();
+      const canvasW = cropperCanvas.width;
+      const canvasH = cropperCanvas.height;
+      const dx = (pos.x - dragState.startX) / canvasW;
+      const dy = (pos.y - dragState.startY) / canvasH;
+      const sc = dragState.startCrop;
+      const minSize = 0.06;
+
+      if (dragState.mode === 'move') {
+        s.crop.x = Math.max(0, Math.min(1 - sc.w, sc.x + dx));
+        s.crop.y = Math.max(0, Math.min(1 - sc.h, sc.y + dy));
+      } else {
+        let nx = sc.x, ny = sc.y, nw = sc.w, nh = sc.h;
+        if (dragState.mode.includes('e')) nw = Math.max(minSize, Math.min(1 - sc.x, sc.w + dx));
+        if (dragState.mode.includes('s')) nh = Math.max(minSize, Math.min(1 - sc.y, sc.h + dy));
+        if (dragState.mode.includes('w')) {
+          const maxDx = sc.w - minSize;
+          const clampedDx = Math.max(-sc.x, Math.min(maxDx, dx));
+          nx = sc.x + clampedDx;
+          nw = sc.w - clampedDx;
+        }
+        if (dragState.mode.includes('n')) {
+          const maxDy = sc.h - minSize;
+          const clampedDy = Math.max(-sc.y, Math.min(maxDy, dy));
+          ny = sc.y + clampedDy;
+          nh = sc.h - clampedDy;
+        }
+
+        // Enforce locked aspect ratio if preset is not freeform
+        const targetRatio = ASPECT_RATIOS[s.aspectPreset];
+        if (targetRatio) {
+          const imgAspect = s.sourceImage.width / s.sourceImage.height;
+          if (dragState.mode === 'n' || dragState.mode === 's') {
+            nw = (nh * targetRatio) / imgAspect;
+            if (nx + nw > 1) {
+              nw = 1 - nx;
+              nh = (nw * imgAspect) / targetRatio;
+            }
+          } else {
+            nh = (nw * imgAspect) / targetRatio;
+            if (ny + nh > 1) {
+              nh = 1 - ny;
+              nw = (nh * targetRatio) / imgAspect;
+            }
+          }
+        }
+
+        s.crop = { x: nx, y: ny, w: nw, h: nh };
+      }
+
+      renderCropperCanvas();
+      renderA4Sheet();
+    }
+
+    function onCropPointerUp() {
+      dragState.active = false;
+      dragState.mode = null;
+    }
+
+    cropperCanvas.addEventListener('mousedown', onCropPointerDown);
+    window.addEventListener('mousemove', onCropPointerMove);
+    window.addEventListener('mouseup', onCropPointerUp);
+
+    cropperCanvas.addEventListener('touchstart', onCropPointerDown, { passive: false });
+    window.addEventListener('touchmove', onCropPointerMove, { passive: false });
+    window.addEventListener('touchend', onCropPointerUp);
+
+    // =========================================================================
+    // 5. STEP 2: ROTATION & XEROX CLARITY ENHANCEMENTS
+    // =========================================================================
+    function rotateSide(deg) {
+      const s = appState[appState.activeSide];
+      s.rotate90 = (s.rotate90 + deg + 360) % 360;
+      updateSlotPhysicalBadge();
+      renderA4Sheet();
+    }
+
+    function updateSideAdjustment(key, val) {
+      const s = appState[appState.activeSide];
+      s[key] = val;
+      if (key === 'straighten') document.getElementById('val-straighten').textContent = `${val}°`;
+      if (key === 'brightness') document.getElementById('val-brightness').textContent = `${val}%`;
+      if (key === 'contrast') document.getElementById('val-contrast').textContent = `${val}%`;
+      renderA4Sheet();
+    }
+
+    function setFilterPreset(preset) {
+      const s = appState[appState.activeSide];
+      s.filterPreset = preset;
+      if (preset === 'original') {
+        s.brightness = 100;
+        s.contrast = 100;
+      } else if (preset === 'enhanced') {
+        s.brightness = 108;
+        s.contrast = 122;
+      } else if (preset === 'xerox-bw') {
+        s.brightness = 112;
+        s.contrast = 148;
+      }
+      syncControlsWithSideState();
+      renderA4Sheet();
+    }
+
+    function resetAdjustments() {
+      const s = appState[appState.activeSide];
+      s.rotate90 = 0;
+      s.straighten = 0;
+      s.filterPreset = 'original';
+      s.brightness = 100;
+      s.contrast = 100;
+      syncControlsWithSideState();
+      renderA4Sheet();
+    }
+
+    // Generates a processed canvas for a single cropped card side (Front or Back)
+    function buildProcessedCardCanvas(sideKey, targetPxW, targetPxH) {
+      const s = appState[sideKey];
+      const cardCanvas = document.createElement('canvas');
+      cardCanvas.width = targetPxW;
+      cardCanvas.height = targetPxH;
+      const ctx = cardCanvas.getContext('2d');
+
+      // White paper base
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetPxW, targetPxH);
+
+      if (!s.sourceImage) {
+        // Draw clean placeholder guide when side is not uploaded yet
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, targetPxW, targetPxH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = Math.max(2, targetPxW * 0.004);
+        ctx.setLineDash([12, 8]);
+        ctx.strokeRect(8, 8, targetPxW - 16, targetPxH - 16);
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = `600 ${Math.round(Math.min(targetPxW, targetPxH) * 0.09)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const label = sideKey === 'front' ? 'LEFT SLOT (1)' : 'RIGHT SLOT (2)';
+        ctx.fillText(label, targetPxW / 2, targetPxH * 0.44);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `400 ${Math.round(Math.min(targetPxW, targetPxH) * 0.055)}px Inter, sans-serif`;
+        ctx.fillText('Upload & crop in Step 1', targetPxW / 2, targetPxH * 0.56);
+        return cardCanvas;
+      }
+
+      // Extract cropped rectangle from sourceImage
+      const sx = s.crop.x * s.sourceImage.width;
+      const sy = s.crop.y * s.sourceImage.height;
+      const sw = Math.max(1, s.crop.w * s.sourceImage.width);
+      const sh = Math.max(1, s.crop.h * s.sourceImage.height);
+
+      // Apply CSS-style Canvas filters for Xerox sharpness
+      let filterParts = [
+        `brightness(${s.brightness}%)`,
+        `contrast(${s.contrast}%)`
+      ];
+      if (s.filterPreset === 'xerox-bw') {
+        filterParts.push('grayscale(100%)');
+      } else if (s.filterPreset === 'enhanced') {
+        filterParts.push('saturate(115%)');
+      }
+      ctx.filter = filterParts.join(' ');
+
+      // Apply rotation & straighten around center of card
+      ctx.save();
+      ctx.translate(targetPxW / 2, targetPxH / 2);
+      const totalRad = ((s.rotate90 + s.straighten) * Math.PI) / 180;
+      ctx.rotate(totalRad);
+
+      // If rotated 90 or 270 deg, swap draw dimensions so image fills card cleanly
+      const isQuarterTurn = (s.rotate90 % 180) !== 0;
+      const drawW = isQuarterTurn ? targetPxH : targetPxW;
+      const drawH = isQuarterTurn ? targetPxW : targetPxH;
+
+      // Slight zoom compensation when straightening so corners don't show white triangles
+      const tiltScale = 1 + Math.abs(Math.sin((s.straighten * Math.PI) / 180)) * 0.35;
+      ctx.drawImage(
+        s.sourceImage,
+        sx, sy, sw, sh,
+        (-drawW * tiltScale) / 2,
+        (-drawH * tiltScale) / 2,
+        drawW * tiltScale,
+        drawH * tiltScale
+      );
+      ctx.restore();
+      ctx.filter = 'none';
+
+      return cardCanvas;
+    }
+
+    // =========================================================================
+    // 6. STEP 3: A4 XEROX SHEET COMPOSITOR (210mm x 297mm)
+    // =========================================================================
+    function setSheetLayout(layout) {
+      appState.sheet.layout = layout;
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        const isSel = btn.dataset.layout === layout;
+        btn.className = isSel
+          ? 'layout-btn px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm text-left flex items-center justify-between'
+          : 'layout-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 text-left flex items-center justify-between';
+      });
+
+      // Apply smart default widths & presets for mixed-size layouts
+      if (layout === 'tall-left-card-right') {
+        appState.sheet.linkSizes = false;
+        document.getElementById('chk-link-sizes').checked = false;
+        appState.front.printWidthMm = 94;
+        appState.back.printWidthMm = 86;
+        if (!appState.front.sourceImage) {
+          appState.front.aspectPreset = 'tall-aadhaar';
+        }
+        if (!appState.back.sourceImage) {
+          appState.back.aspectPreset = 'cr80';
+        }
+        appState.sheet.gapMm = 8;
+      } else if (layout === 'two-tall') {
+        appState.sheet.linkSizes = true;
+        document.getElementById('chk-link-sizes').checked = true;
+        appState.front.printWidthMm = 94;
+        appState.back.printWidthMm = 94;
+        if (!appState.front.sourceImage) appState.front.aspectPreset = 'tall-aadhaar';
+        if (!appState.back.sourceImage) appState.back.aspectPreset = 'tall-aadhaar';
+        appState.sheet.gapMm = 8;
+      } else if (layout === 'side-by-side') {
+        appState.sheet.linkSizes = true;
+        document.getElementById('chk-link-sizes').checked = true;
+        appState.front.printWidthMm = 86;
+        appState.back.printWidthMm = 86;
+        appState.sheet.gapMm = 10;
+      }
+
+      syncSheetSlidersUI();
+      syncControlsWithSideState();
+      renderA4Sheet();
+    }
+
+    function toggleLinkSizes(isLinked) {
+      appState.sheet.linkSizes = isLinked;
+      if (isLinked) {
+        appState.back.printWidthMm = appState.front.printWidthMm;
+        syncSheetSlidersUI();
+        renderA4Sheet();
+      }
+    }
+
+    function updateSlotWidthMm(sideKey, widthMm) {
+      appState[sideKey].printWidthMm = widthMm;
+      if (appState.sheet.linkSizes) {
+        const other = sideKey === 'front' ? 'back' : 'front';
+        appState[other].printWidthMm = widthMm;
+      }
+      syncSheetSlidersUI();
+      updateSlotPhysicalBadge();
+      renderA4Sheet();
+    }
+
+    function syncSheetSlidersUI() {
+      document.getElementById('slider-left-width').value = appState.front.printWidthMm;
+      document.getElementById('val-left-width').textContent = `${appState.front.printWidthMm} mm`;
+
+      document.getElementById('slider-right-width').value = appState.back.printWidthMm;
+      document.getElementById('val-right-width').textContent = `${appState.back.printWidthMm} mm`;
+
+      document.getElementById('slider-card-gap').value = appState.sheet.gapMm;
+      document.getElementById('val-card-gap').textContent = `${appState.sheet.gapMm} mm`;
+
+      document.getElementById('slider-top-margin').value = appState.sheet.topMarginMm;
+      document.getElementById('val-top-margin').textContent = `${appState.sheet.topMarginMm} mm`;
+    }
+
+    function setVerticalAlign(alignMode) {
+      appState.sheet.verticalAlign = alignMode;
+      const btnTop = document.getElementById('btn-align-top');
+      const btnCenter = document.getElementById('btn-align-center');
+      if (alignMode === 'top') {
+        btnTop.className = 'px-2 py-1 rounded text-xs font-semibold bg-white text-indigo-700 shadow-sm';
+        btnCenter.className = 'px-2 py-1 rounded text-xs font-semibold text-slate-600 hover:text-slate-900';
+      } else {
+        btnCenter.className = 'px-2 py-1 rounded text-xs font-semibold bg-white text-indigo-700 shadow-sm';
+        btnTop.className = 'px-2 py-1 rounded text-xs font-semibold text-slate-600 hover:text-slate-900';
+      }
+      renderA4Sheet();
+    }
+
+    function updateSheetConfig(key, value) {
+      appState.sheet[key] = value;
+      syncSheetSlidersUI();
+      renderA4Sheet();
+    }
+
+    function swapFrontAndBack() {
+      const temp = appState.front;
+      appState.front = appState.back;
+      appState.back = temp;
+      updateStatusBadges();
+      syncSheetSlidersUI();
+      switchActiveSide(appState.activeSide);
+      renderA4Sheet();
+      showToast('Swapped Left and Right slots');
+    }
+
+    // Renders the A4 Sheet at any target pixel width (e.g., 900px for preview, 2480px for 300 DPI print/export)
+    function generateA4SheetCanvas(sheetPxWidth = 2480) {
+      // Exact ISO A4 proportions: 210mm x 297mm
+      const A4_W_MM = 210;
+      const A4_H_MM = 297;
+      const pxPerMm = sheetPxWidth / A4_W_MM;
+      const sheetPxHeight = Math.round(A4_H_MM * pxPerMm);
+
+      const sheetCanvas = document.createElement('canvas');
+      sheetCanvas.width = sheetPxWidth;
+      sheetCanvas.height = sheetPxHeight;
+      const ctx = sheetCanvas.getContext('2d');
+
+      // Pure white A4 paper background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, sheetPxWidth, sheetPxHeight);
+
+      // Compute independent physical dimensions for Left (front) and Right (back) slots
+      const leftDims = computeSlotPhysicalDimensionsMm('front');
+      const rightDims = computeSlotPhysicalDimensionsMm('back');
+
+      const leftW_px = Math.round(leftDims.wMm * pxPerMm);
+      const leftH_px = Math.round(leftDims.hMm * pxPerMm);
+      const rightW_px = Math.round(rightDims.wMm * pxPerMm);
+      const rightH_px = Math.round(rightDims.hMm * pxPerMm);
+
+      const gap_px = Math.round(appState.sheet.gapMm * pxPerMm);
+      const topMargin_px = Math.round(appState.sheet.topMarginMm * pxPerMm);
+
+      const leftCanvas = buildProcessedCardCanvas('front', leftW_px, leftH_px);
+      const rightCanvas = buildProcessedCardCanvas('back', rightW_px, rightH_px);
+
+      // Helper to draw a slot item + optional scissor border & subtle label
+      function drawSlotAt(canvasImg, x, y, w, h, labelText) {
+        ctx.drawImage(canvasImg, x, y, w, h);
+        if (appState.sheet.showBorder || appState.sheet.dashedBorder) {
+          ctx.save();
+          ctx.strokeStyle = appState.sheet.dashedBorder ? '#64748b' : '#94a3b8';
+          ctx.lineWidth = Math.max(1, Math.round(0.25 * pxPerMm));
+          if (appState.sheet.dashedBorder) {
+            ctx.setLineDash([Math.round(2.5 * pxPerMm), Math.round(2 * pxPerMm)]);
+          }
+          ctx.strokeRect(x, y, w, h);
+          ctx.restore();
+        }
+        if (appState.sheet.showLabels && labelText) {
+          ctx.save();
+          ctx.fillStyle = '#64748b';
+          ctx.font = `600 ${Math.round(2.6 * pxPerMm)}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(labelText, x + w / 2, y - Math.round(1.5 * pxPerMm));
+          ctx.restore();
+        }
+      }
+
+      const layout = appState.sheet.layout;
+      const isSideBySideMode = (layout === 'side-by-side' || layout === 'tall-left-card-right' || layout === 'two-tall');
+
+      if (isSideBySideMode) {
+        // Side-by-side placement supporting equal OR mixed heights (e.g., Tall Aadhaar on Left + PAN Card on Right)
+        const totalPairW = leftW_px + gap_px + rightW_px;
+        const startX = Math.round((sheetPxWidth - totalPairW) / 2);
+        const maxRowH = Math.max(leftH_px, rightH_px);
+
+        const leftY = appState.sheet.verticalAlign === 'center'
+          ? topMargin_px + Math.round((maxRowH - leftH_px) / 2)
+          : topMargin_px;
+        const rightY = appState.sheet.verticalAlign === 'center'
+          ? topMargin_px + Math.round((maxRowH - rightH_px) / 2)
+          : topMargin_px;
+
+        drawSlotAt(leftCanvas, startX, leftY, leftW_px, leftH_px, 'LEFT');
+        drawSlotAt(rightCanvas, startX + leftW_px + gap_px, rightY, rightW_px, rightH_px, 'RIGHT');
+
+      } else if (layout === 'stacked') {
+        // Left slot on top, Right slot underneath, centered horizontally
+        const leftX = Math.round((sheetPxWidth - leftW_px) / 2);
+        const rightX = Math.round((sheetPxWidth - rightW_px) / 2);
+        const startY = topMargin_px;
+        drawSlotAt(leftCanvas, leftX, startY, leftW_px, leftH_px, 'TOP / FRONT');
+        drawSlotAt(rightCanvas, rightX, startY + leftH_px + gap_px, rightW_px, rightH_px, 'BOTTOM / BACK');
+
+      } else if (layout === 'two-copies') {
+        // 2 Side-by-Side pairs stacked vertically
+        const totalPairW = leftW_px + gap_px + rightW_px;
+        const startX = Math.round((sheetPxWidth - totalPairW) / 2);
+        const maxRowH = Math.max(leftH_px, rightH_px);
+        for (let row = 0; row < 2; row++) {
+          const baseRowY = topMargin_px + row * (maxRowH + gap_px * 1.6);
+          const leftY = appState.sheet.verticalAlign === 'center'
+            ? baseRowY + Math.round((maxRowH - leftH_px) / 2)
+            : baseRowY;
+          const rightY = appState.sheet.verticalAlign === 'center'
+            ? baseRowY + Math.round((maxRowH - rightH_px) / 2)
+            : baseRowY;
+          drawSlotAt(leftCanvas, startX, leftY, leftW_px, leftH_px, row === 0 ? 'LEFT' : '');
+          drawSlotAt(rightCanvas, startX + leftW_px + gap_px, rightY, rightW_px, rightH_px, row === 0 ? 'RIGHT' : '');
+        }
+      }
+
+      return sheetCanvas;
+    }
+
+    function renderA4Sheet() {
+      const previewCanvas = document.getElementById('a4-preview-canvas');
+      // Render preview at 900px width (crisp on Retina displays without slowing slider drags)
+      const rendered = generateA4SheetCanvas(900);
+      previewCanvas.width = rendered.width;
+      previewCanvas.height = rendered.height;
+      const ctx = previewCanvas.getContext('2d');
+      ctx.drawImage(rendered, 0, 0);
+    }
+
+    // =========================================================================
+    // 7. PRINT & DOWNLOAD EXPORTS (300 DPI PNG, JPG, PURE-JS PDF, DIRECT PRINT)
+    // =========================================================================
+    function printA4Sheet() {
+      showToast('Preparing 300 DPI A4 sheet for printer...');
+      // Generate ultra-crisp 300 DPI A4 image (2480 x 3508 px)
+      const highResCanvas = generateA4SheetCanvas(2480);
+      const dataUrl = highResCanvas.toDataURL('image/png');
+      const printImg = document.getElementById('print-target-img');
+      printImg.onload = () => {
+        setTimeout(() => window.print(), 100);
+      };
+      printImg.src = dataUrl;
+    }
+
+    function downloadA4Image(format = 'png') {
+      const highResCanvas = generateA4SheetCanvas(2480); // 300 DPI A4
+      const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+      const ext = format === 'jpeg' ? 'jpg' : 'png';
+      const dataUrl = highResCanvas.toDataURL(mime, 0.96);
+
+      const link = document.createElement('a');
+      link.download = `ID-Card-Xerox-A4.${ext}`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`Downloaded 300 DPI A4 ${ext.toUpperCase()} file`);
+    }
+
+    // 100% Zero-Dependency Pure-JS A4 PDF Generator (Works completely offline without jsPDF CDN!)
+    function downloadA4PDF() {
+      try {
+        const highResCanvas = generateA4SheetCanvas(2480); // 300 DPI A4 (2480 x 3508 px)
+        const jpegDataUrl = highResCanvas.toDataURL('image/jpeg', 0.94);
+        const base64Data = jpegDataUrl.split(',')[1];
+        const binaryStr = atob(base64Data);
+        const imgBytes = new Uint8Array(binaryStr.length);
+        for (let i = 0; i < binaryStr.length; i++) {
+          imgBytes[i] = binaryStr.charCodeAt(i);
+        }
+
+        // Standard A4 dimensions in PDF points (1 mm = 2.83464567 pt): 595.28 x 841.89 pt
+        const pageW = 595.28;
+        const pageH = 841.89;
+        const imgW = highResCanvas.width;
+        const imgH = highResCanvas.height;
+
+        const encoder = new TextEncoder();
+        const chunks = [];
+        let offset = 0;
+        const xrefOffsets = [0];
+
+        function pushStr(str) {
+          const bytes = encoder.encode(str);
+          chunks.push(bytes);
+          offset += bytes.length;
+        }
+        function pushBytes(uint8Arr) {
+          chunks.push(uint8Arr);
+          offset += uint8Arr.length;
+        }
+
+        // PDF Header
+        pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+        // Obj 1: Catalog
+        xrefOffsets.push(offset);
+        pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+        // Obj 2: Pages
+        xrefOffsets.push(offset);
+        pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+        // Obj 3: Page (A4)
+        xrefOffsets.push(offset);
+        pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 4 0 R >> >> /MediaBox [0 0 ${pageW} ${pageH}] /Contents 5 0 R >>\nendobj\n`);
+
+        // Obj 4: Embedded JPEG Image XObject
+        xrefOffsets.push(offset);
+        pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+        pushBytes(imgBytes);
+        pushStr('\nendstream\nendobj\n');
+
+        // Obj 5: Content Stream drawing image full-bleed onto A4
+        const contentStream = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+        xrefOffsets.push(offset);
+        pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+        // XRef Table
+        const xrefStart = offset;
+        pushStr(`xref\n0 ${xrefOffsets.length}\n`);
+        pushStr('0000000000 65535 f \n');
+        for (let i = 1; i < xrefOffsets.length; i++) {
+          pushStr(String(xrefOffsets[i]).padStart(10, '0') + ' 00000 n \n');
+        }
+
+        // Trailer
+        pushStr(`trailer\n<< /Size ${xrefOffsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+        const pdfBlob = new Blob(chunks, { type: 'application/pdf' });
+        const url = URL.createObjectURL(pdfBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'ID-Card-Xerox-A4.pdf';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Saved 300 DPI A4 PDF (100% offline)!');
+      } catch (err) {
+        console.error(err);
+        showToast('Opening Print dialog — choose "Save as PDF"', true);
+        printA4Sheet();
+      }
+    }
+
+    // Downloads a standalone single-file HTML copy, bundling PDF.js inline if online so it works 100% offline later!
+    async function downloadStandaloneHTML() {
+      showToast('Packaging offline HTML app...');
+      let htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      // Attempt to fetch PDF.js library source & inline it so PDF support works even with zero internet
+      try {
+        const pdfLibUrl = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        const resp = await fetch(pdfLibUrl);
+        if (resp.ok) {
+          const pdfJsCode = await resp.text();
+          htmlContent = htmlContent.replace(
+            '<script id="pdfjs-cdn-script" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>',
+            `<script id="pdfjs-inlined">${pdfJsCode}<\/script>`
+          );
+        }
+      } catch (_) {
+        // Already offline; save current HTML as-is
+      }
+
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ID-Card-Xerox-Studio-Offline.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Saved offline HTML app to your device!');
+    }
+
+    // =========================================================================
+    // 8. SYNTHETIC SAMPLE ID GENERATOR (FOR INSTANT OFFLINE DEMO/TESTING)
+    // =========================================================================
+    function createSyntheticSampleCard(isFront) {
+      const c = document.createElement('canvas');
+      c.width = 1000;
+      c.height = 680;
+      const ctx = c.getContext('2d');
+
+      // Outer document paper background (simulating scanned sheet around ID card)
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Card rectangle inside document
+      const x = 100, y = 90, w = 800, h = 500;
+      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+      grad.addColorStop(0, '#e0f2fe');
+      grad.addColorStop(0.5, '#f0f9ff');
+      grad.addColorStop(1, '#dbeafe');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 24);
+      ctx.fill();
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Header band
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(x, y + 26, w, 58);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText(isFront ? 'SAMPLE IDENTITY CARD — FRONT' : 'SAMPLE IDENTITY CARD — BACK', x + 32, y + 63);
+
+      if (isFront) {
+        // Photo box
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(x + 36, y + 115, 150, 185);
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillText('PHOTO', x + 78, y + 215);
+
+        // Details
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 22px Inter, sans-serif';
+        ctx.fillText('NAME: AARAV SHARMA', x + 220, y + 145);
+        ctx.font = '500 19px Inter, sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.fillText('FATHER: RAJESH SHARMA', x + 220, y + 185);
+        ctx.fillText('DOB: 14 / 08 / 1994', x + 220, y + 225);
+
+        ctx.fillStyle = '#1e40af';
+        ctx.font = 'bold 28px JetBrains Mono, monospace';
+        ctx.fillText('ID NO: ABCDE1234F', x + 220, y + 285);
+
+        // Bottom signature bar
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'italic 16px Inter, sans-serif';
+        ctx.fillText('Holder Signature', x + 580, y + 455);
+      } else {
+        // Back Side Address + QR code mock
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillText('PERMANENT ADDRESS:', x + 36, y + 140);
+        ctx.font = '500 18px Inter, sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.fillText('Flat 402, Shivaji Nagar, Station Road,', x + 36, y + 175);
+        ctx.fillText('Ambernath, Thane, Maharashtra - 421501', x + 36, y + 205);
+
+        // Mock QR Matrix
+        const qx = x + 550, qy = y + 120, qs = 190;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qx, qy, qs, qs);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(qx, qy, qs, qs);
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < 8; r++) {
+          for (let col = 0; col < 8; col++) {
+            if ((r * 7 + col * 3) % 2 === 0) {
+              ctx.fillRect(qx + 16 + col * 20, qy + 16 + r * 20, 14, 14);
+            }
+          }
+        }
+
+        // Bottom helpline strip
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(x, y + h - 65, w, 45);
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '600 17px JetBrains Mono, monospace';
+        ctx.fillText('1234  5678  9012   |   HELPLINE: 1947', x + 185, y + h - 36);
+      }
+
+      return c;
+    }
+
+    function loadDemoCards() {
+      appState.front = createDefaultSideState();
+      appState.front.sourceImage = createSyntheticSampleCard(true);
+      appState.front.fileName = 'sample-front.png';
+      appState.front.crop = { x: 0.1, y: 0.132, w: 0.8, h: 0.735 };
+
+      appState.back = createDefaultSideState();
+      appState.back.sourceImage = createSyntheticSampleCard(false);
+      appState.back.fileName = 'sample-back.png';
+      appState.back.crop = { x: 0.1, y: 0.132, w: 0.8, h: 0.735 };
+
+      updateStatusBadges();
+      switchActiveSide('front');
+      renderA4Sheet();
+      showToast('Loaded sample Front & Back ID cards — try cropping or printing!');
+    }
+
+    // Handle Window Resize cleanly
+    window.addEventListener('resize', () => {
+      renderCropperCanvas();
+    });
+
+    // Initial render on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderA4Sheet();
+    });
+  </script>
+
+</body></html>
